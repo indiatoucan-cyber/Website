@@ -86,7 +86,6 @@
       pointer-events: none;
       z-index: 9998;
       transform: translate(-50%, -50%);
-      transition: opacity 0.4s;
       mix-blend-mode: multiply;
     }
     @media (hover: none) {
@@ -116,6 +115,15 @@ gsap.registerPlugin(ScrollTrigger);
   const TRAIL_COUNT = 8;
   const FADE_MS = 400;
 
+  let cachedRegion = '#FF6B00';
+  function getCachedRegion() { return cachedRegion; }
+  // Expose so Task 10 region-switcher can call this
+  window.__v2_setRegion = function(color) { cachedRegion = color; };
+  // Read initial value after DOM is ready (fonts/styles loaded)
+  document.addEventListener('DOMContentLoaded', function() {
+    cachedRegion = getComputedStyle(document.documentElement).getPropertyValue('--region').trim() || '#FF6B00';
+  }, { once: true });
+
   let mouseX = -100, mouseY = -100;
   const trail = []; // { el, born }
 
@@ -135,22 +143,23 @@ gsap.registerPlugin(ScrollTrigger);
     mouseY = e.clientY;
 
     // Place next trail dot
-    const slot = trail[trailIndex % TRAIL_COUNT];
+    const slot = trail[trailIndex];
     slot.x = mouseX;
     slot.y = mouseY;
     slot.born = Date.now();
     slot.el.style.left = mouseX + 'px';
     slot.el.style.top = mouseY + 'px';
-    slot.el.style.background = getComputedStyle(document.documentElement).getPropertyValue('--region').trim();
+    slot.el.style.background = cachedRegion;
     slot.el.style.opacity = '0.6';
-    trailIndex++;
+    trailIndex = (trailIndex + 1) % TRAIL_COUNT;
   });
 
+  let rafId;
   function raf() {
     // Move ring
     ring.style.left = mouseX + 'px';
     ring.style.top = mouseY + 'px';
-    ring.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--region').trim();
+    ring.style.borderColor = cachedRegion;
 
     // Fade trail dots
     const now = Date.now();
@@ -163,16 +172,13 @@ gsap.registerPlugin(ScrollTrigger);
       }
     });
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
   }
-  requestAnimationFrame(raf);
+  rafId = requestAnimationFrame(raf);
 
   // Hover state on interactive elements
   document.addEventListener('mouseover', e => {
-    if (e.target.closest('a, button, [data-hover]')) ring.classList.add('hovering');
-  });
-  document.addEventListener('mouseout', e => {
-    if (e.target.closest('a, button, [data-hover]')) ring.classList.remove('hovering');
+    ring.classList.toggle('hovering', !!e.target.closest('a, button, [data-hover]'));
   });
 })();
 </script>
