@@ -62,16 +62,119 @@
     @media (max-width: 768px) {
       .section { padding: 80px 24px; }
     }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor-ring {
+      position: fixed;
+      width: 20px; height: 20px;
+      border: 2px solid var(--region);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s, border-color 0.15s;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring.hovering {
+      width: 40px; height: 40px;
+      background: color-mix(in srgb, var(--region) 15%, transparent);
+    }
+    .cursor-dot {
+      position: fixed;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.4s;
+      mix-blend-mode: multiply;
+    }
+    @media (hover: none) {
+      #cursor-ring, #cursor-trail-container { display: none; }
+    }
   </style>
 </head>
 <body>
 
 <!-- JS and sections will be added in subsequent tasks -->
 
+<!-- CUSTOM CURSOR -->
+<div id="cursor-ring"></div>
+<div id="cursor-trail-container"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <script>
 gsap.registerPlugin(ScrollTrigger);
+
+/* ── CUSTOM CURSOR ── */
+(function() {
+  if (window.matchMedia('(hover: none)').matches) return;
+
+  const ring = document.getElementById('cursor-ring');
+  const trailContainer = document.getElementById('cursor-trail-container');
+  const TRAIL_COUNT = 8;
+  const FADE_MS = 400;
+
+  let mouseX = -100, mouseY = -100;
+  const trail = []; // { el, born }
+
+  // Create trail dots
+  for (let i = 0; i < TRAIL_COUNT; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'cursor-dot';
+    dot.style.opacity = '0';
+    trailContainer.appendChild(dot);
+    trail.push({ el: dot, x: -100, y: -100, born: 0 });
+  }
+
+  let trailIndex = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    // Place next trail dot
+    const slot = trail[trailIndex % TRAIL_COUNT];
+    slot.x = mouseX;
+    slot.y = mouseY;
+    slot.born = Date.now();
+    slot.el.style.left = mouseX + 'px';
+    slot.el.style.top = mouseY + 'px';
+    slot.el.style.background = getComputedStyle(document.documentElement).getPropertyValue('--region').trim();
+    slot.el.style.opacity = '0.6';
+    trailIndex++;
+  });
+
+  function raf() {
+    // Move ring
+    ring.style.left = mouseX + 'px';
+    ring.style.top = mouseY + 'px';
+    ring.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--region').trim();
+
+    // Fade trail dots
+    const now = Date.now();
+    trail.forEach(slot => {
+      const age = now - slot.born;
+      if (age < FADE_MS) {
+        slot.el.style.opacity = (0.6 * (1 - age / FADE_MS)).toFixed(2);
+      } else {
+        slot.el.style.opacity = '0';
+      }
+    });
+
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  // Hover state on interactive elements
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest('a, button, [data-hover]')) ring.classList.add('hovering');
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest('a, button, [data-hover]')) ring.classList.remove('hovering');
+  });
+})();
 </script>
 </body>
 </html>
