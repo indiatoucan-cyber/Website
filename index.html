@@ -321,6 +321,56 @@
       .people-grid { grid-template-columns: 1fr; gap: 48px; }
       .people-img-wrap { aspect-ratio: 4/3; }
     }
+
+    /* ── CHAPTER 4: THE MOMENTS ── */
+    #moments { background: var(--bg); padding: 120px 0; }
+    .moments-intro { padding: 0 64px 64px; }
+    .moments-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      overflow: hidden;
+    }
+    .moment-item {
+      position: relative;
+      aspect-ratio: 2/3;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .moment-item:nth-child(2) { aspect-ratio: 2/3; margin-top: 48px; }
+    .moment-item:nth-child(4) { aspect-ratio: 2/3; margin-top: 32px; }
+    .moment-item:nth-child(6) { aspect-ratio: 2/3; margin-top: 64px; }
+    .moment-item img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.9s cubic-bezier(.23,1,.32,1);
+      filter: grayscale(25%) contrast(1.05);
+    }
+    .moment-item:hover img {
+      transform: scale(1.08);
+      filter: grayscale(0%) contrast(1.05);
+    }
+    .moment-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,12,20,0.85) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .moment-item:hover .moment-overlay { opacity: 1; }
+    .moment-label {
+      position: absolute; bottom: 16px; left: 16px;
+      font-size: 12px; font-weight: 600;
+      color: var(--white); letter-spacing: 0.3px;
+      opacity: 0; transition: opacity 0.5s 0.1s;
+    }
+    .moment-item:hover .moment-label { opacity: 1; }
+    @media (max-width: 900px) {
+      .moments-strip { grid-template-columns: repeat(3, 1fr); }
+      .moments-intro { padding: 0 24px 48px; }
+      .moment-item:nth-child(2),
+      .moment-item:nth-child(4),
+      .moment-item:nth-child(6) { margin-top: 0; }
+    }
   </style>
 </head>
 <body>
@@ -483,6 +533,46 @@
         <div class="people-sig-name">Ashish Handoo</div>
         <div class="people-sig-title">Founder & Managing Director, Toucan India</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 4: THE MOMENTS -->
+<section id="moments" class="chapter">
+  <div class="moments-intro">
+    <p class="eyebrow">Chapter Four</p>
+    <h2 class="ch-title">Stories<br>we've <em>lived</em></h2>
+  </div>
+  <div class="moments-strip">
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=500&q=80" alt="Corporate dinner event" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Goa Corporate Retreat</span>
+    </div>
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=500&q=80" alt="Celebration" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Dubai Incentive Trip</span>
+    </div>
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=500&q=80" alt="Festival lights" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Rajasthan Cultural Evening</span>
+    </div>
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=500&q=80" alt="Fine dining" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Singapore Conference Gala</span>
+    </div>
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=500&q=80" alt="Night event" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Mumbai Product Launch</span>
+    </div>
+    <div class="moment-item reveal">
+      <img src="https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=500&q=80" alt="Travel destination" />
+      <div class="moment-overlay"></div>
+      <span class="moment-label">Bali Leadership Offsite</span>
     </div>
   </div>
 </section>
