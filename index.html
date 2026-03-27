@@ -202,6 +202,64 @@
       .sw { padding: 60px 24px; }
       footer { padding: 48px 24px; }
     }
+
+    /* ── CHAPTER 2: THE EXPERIENCE ── */
+    #experience { background: var(--bg); }
+    .exp-intro { padding: 100px 64px 60px; }
+
+    .exp-card {
+      position: relative;
+      height: 88vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 72px 80px;
+      background-size: cover;
+      background-position: center;
+      background-attachment: local;
+      overflow: hidden;
+    }
+    .exp-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top,
+        rgba(8,12,20,0.95) 0%,
+        rgba(8,12,20,0.55) 40%,
+        rgba(8,12,20,0.15) 100%);
+      transition: background 0.6s;
+    }
+    .exp-card:hover .exp-card-overlay {
+      background: linear-gradient(to top,
+        rgba(8,12,20,0.92) 0%,
+        rgba(8,12,20,0.45) 45%,
+        rgba(8,12,20,0.08) 100%);
+    }
+    .exp-card-content {
+      position: relative; z-index: 1;
+      max-width: 680px;
+      transform: translateY(16px);
+      transition: transform 0.7s cubic-bezier(.23,1,.32,1);
+    }
+    .exp-card:hover .exp-card-content { transform: translateY(0); }
+    .exp-card-num {
+      font-size: 11px; font-weight: 700; letter-spacing: 3px;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 14px;
+      font-family: monospace;
+    }
+    .exp-card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(32px, 4.5vw, 64px);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -1px; color: var(--white);
+      margin-bottom: 20px;
+    }
+    .exp-card-title em { font-style: italic; color: var(--gold); }
+    .exp-card-desc {
+      font-size: 16px; color: rgba(255,255,255,0.72);
+      line-height: 1.75; max-width: 480px;
+    }
+    @media (max-width: 768px) {
+      .exp-card { height: 70vh; padding: 40px 24px; }
+      .exp-intro { padding: 60px 24px 40px; }
+    }
   </style>
 </head>
 <body>
@@ -286,17 +344,61 @@
   <div class="stat reveal"><div class="stat-num" data-target="15">0</div><div class="stat-lbl">Years of Excellence</div></div>
 </section>
 
-<!-- SERVICES -->
-<section id="services" class="sw">
-  <p class="eyebrow">What We Do</p>
-  <h2 class="sec-title">End-to-End MICE<br>& Corporate Solutions</h2>
-  <p class="sec-sub">From intimate board meetings to large-scale international conferences — we handle every detail, every time.</p>
-  <div class="svc-grid">
-    <div class="svc-card reveal" data-tilt><div class="svc-ico">🏛️</div><div class="svc-name">Meetings</div><div class="svc-desc">Precision-planned corporate meetings with seamless logistics, AV setup, and bespoke hospitality.</div></div>
-    <div class="svc-card reveal" data-tilt><div class="svc-ico">✈️</div><div class="svc-name">Incentive Travel</div><div class="svc-desc">Bespoke reward trips designed to motivate and inspire — from exotic islands to European escapes.</div></div>
-    <div class="svc-card reveal" data-tilt><div class="svc-ico">🎤</div><div class="svc-name">Conferences</div><div class="svc-desc">Large-scale conference management — venue, speakers, delegates, and everything in between.</div></div>
-    <div class="svc-card reveal" data-tilt><div class="svc-ico">🏆</div><div class="svc-name">Exhibitions</div><div class="svc-desc">Trade show & exhibition logistics — booth design, delegate travel, and brand experiences.</div></div>
-    <div class="svc-card reveal" data-tilt><div class="svc-ico">🌐</div><div class="svc-name">Corporate Travel</div><div class="svc-desc">Managed travel programs — flights, hotels, visas, and 24/7 on-ground support worldwide.</div></div>
+<!-- CHAPTER 2: THE EXPERIENCE -->
+<section id="experience" class="chapter">
+  <div class="exp-intro">
+    <p class="eyebrow">Chapter Two</p>
+    <h2 class="ch-title" style="max-width:640px;">The art of<br>the <em>experience</em></h2>
+  </div>
+
+  <!-- Card 1: Meetings -->
+  <div class="exp-card exp-reveal" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1920&q=80');">
+    <div class="exp-card-overlay"></div>
+    <div class="exp-card-content">
+      <div class="exp-card-num">01 — Meetings</div>
+      <h3 class="exp-card-title">Where decisions<br>become <em>moments</em></h3>
+      <p class="exp-card-desc">Every boardroom, every agenda, every detail — handled with the precision of a Swiss watch and the warmth of a personal host.</p>
+    </div>
+  </div>
+
+  <!-- Card 2: Incentive Travel -->
+  <div class="exp-card exp-reveal" style="background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1920&q=80');">
+    <div class="exp-card-overlay"></div>
+    <div class="exp-card-content">
+      <div class="exp-card-num">02 — Incentive Travel</div>
+      <h3 class="exp-card-title">Reward them<br>with <em>wonder</em></h3>
+      <p class="exp-card-desc">Bespoke journeys that inspire, motivate, and create loyalty that no bonus cheque ever could.</p>
+    </div>
+  </div>
+
+  <!-- Card 3: Conferences -->
+  <div class="exp-card exp-reveal" style="background-image: url('https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=1920&q=80');">
+    <div class="exp-card-overlay"></div>
+    <div class="exp-card-content">
+      <div class="exp-card-num">03 — Conferences</div>
+      <h3 class="exp-card-title">Ideas deserve<br>a <em>stage</em></h3>
+      <p class="exp-card-desc">From 50-person summits to 5,000-delegate global conferences — we orchestrate every moving part so you can focus on what matters.</p>
+    </div>
+  </div>
+
+  <!-- Card 4: Exhibitions -->
+  <div class="exp-card exp-reveal" style="background-image: url('https://images.unsplash.com/photo-1559223607-a43c990c692c?auto=format&fit=crop&w=1920&q=80');">
+    <div class="exp-card-overlay"></div>
+    <div class="exp-card-content">
+      <div class="exp-card-num">04 — Exhibitions</div>
+      <h3 class="exp-card-title">Your brand,<br><em>amplified</em></h3>
+      <p class="exp-card-desc">Trade shows and exhibitions where your presence isn't just noticed — it's remembered long after the lights go down.</p>
+    </div>
+  </div>
+
+  <!-- Card 5: Corporate Travel -->
+  <div class="exp-card exp-reveal" style="background-image: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80');">
+    <div class="exp-card-overlay"></div>
+    <div class="exp-card-content">
+      <div class="exp-card-num">05 — Corporate Travel</div>
+      <h3 class="exp-card-title">Every journey,<br><em>effortless</em></h3>
+      <p class="exp-card-desc">Flights, hotels, visas, transfers, 24/7 support. You travel. We handle everything else.</p>
+    </div>
   </div>
 </section>
 
