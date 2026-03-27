@@ -1165,31 +1165,93 @@
    ============================================================ */
 gsap.registerPlugin(ScrollTrigger);
 
-gsap.to('.h-tl', {opacity:1,x:0,duration:1.0,delay:.4,ease:'power3.out'});
-gsap.to('.h-tr', {opacity:1,x:0,duration:1.0,delay:.6,ease:'power3.out'});
-gsap.to('.h-bl', {opacity:1,y:0,duration:.8,delay:.9,ease:'power3.out'});
-gsap.to('.h-bc', {opacity:1,y:0,duration:.8,delay:1.0,ease:'power3.out'});
+/* ── HERO ENTRANCE ── */
+gsap.to('.h-tl', {opacity:1,x:0,duration:1.2,delay:.5,ease:'power3.out'});
+gsap.to('.h-tr', {opacity:1,x:0,duration:1.2,delay:.7,ease:'power3.out'});
+gsap.to('.h-bl', {opacity:1,y:0,duration:1.0,delay:1.0,ease:'power3.out'});
+gsap.to('.h-bc', {opacity:1,y:0,duration:1.0,delay:1.1,ease:'power3.out'});
 
-gsap.utils.toArray('.reveal').forEach(el=>{
-  gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',
-    scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+/* ── REVEAL: all .reveal elements ── */
+gsap.utils.toArray('.reveal').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 48 },
+    { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+    }
+  );
 });
 
-document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
-  const tgt=parseInt(el.dataset.target);
-  ScrollTrigger.create({trigger:el,start:'top 82%',once:true,
-    onEnter(){gsap.to({v:0},{v:tgt,duration:2.2,ease:'power2.out',onUpdate(){el.textContent=Math.round(this.targets()[0].v).toLocaleString()+'+';}});}
+/* ── STAT COUNTERS ── */
+document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+  const tgt = parseInt(el.dataset.target);
+  ScrollTrigger.create({
+    trigger: el, start: 'top 82%', once: true,
+    onEnter() {
+      gsap.to({ v: 0 }, { v: tgt, duration: 2.4, ease: 'power2.out',
+        onUpdate() { el.textContent = Math.round(this.targets()[0].v).toLocaleString() + '+'; }
+      });
+    }
   });
 });
 
-document.querySelectorAll('[data-tilt]').forEach(card=>{
-  card.addEventListener('mousemove',e=>{
-    const r=card.getBoundingClientRect();
-    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-    card.style.transform=`perspective(700px) rotateX(${-y*14}deg) rotateY(${x*14}deg) translateZ(12px) translateY(-10px)`;
-  });
-  card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+/* ── EXPERIENCE CARDS: staggered entrance ── */
+gsap.utils.toArray('.exp-reveal').forEach((card, i) => {
+  gsap.fromTo(card,
+    { opacity: 0, scale: 0.97 },
+    { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.out',
+      scrollTrigger: { trigger: card, start: 'top 92%', once: true }
+    }
+  );
 });
+
+/* ── CHAPTER EYEBROWS: slide in from left ── */
+gsap.utils.toArray('.eyebrow').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, x: -20 },
+    { opacity: 1, x: 0, duration: 0.8, ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+    }
+  );
+});
+
+/* ── CHAPTER TITLES: slow rise ── */
+gsap.utils.toArray('.ch-title').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 60 },
+    { opacity: 1, y: 0, duration: 1.4, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+    }
+  );
+});
+
+/* ── DESTINATION CARDS: staggered ── */
+gsap.utils.toArray('.dest-card').forEach((card, i) => {
+  gsap.fromTo(card,
+    { opacity: 0, y: 40 },
+    { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: (i % 3) * 0.12,
+      scrollTrigger: { trigger: card, start: 'top 90%', once: true }
+    }
+  );
+});
+
+/* ── MOMENTS STRIP: staggered ── */
+gsap.utils.toArray('.moment-item').forEach((item, i) => {
+  gsap.fromTo(item,
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: i * 0.08,
+      scrollTrigger: { trigger: '.moments-strip', start: 'top 85%', once: true }
+    }
+  );
+});
+
+/* ── PEOPLE QUOTE: slow fade ── */
+gsap.fromTo('.people-quote',
+  { opacity: 0, x: 24 },
+  { opacity: 1, x: 0, duration: 1.2, ease: 'power3.out',
+    scrollTrigger: { trigger: '.people-quote', start: 'top 85%', once: true }
+  }
+);
+
 
 window.addEventListener('scroll',()=>{
   document.getElementById('nav').classList.toggle('scrolled',scrollY>40);
