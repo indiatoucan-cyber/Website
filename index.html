@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toucan India — MICE & Corporate Travel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:          #080C14;
+      --surface:     #0F1420;
+      --surf2:       #151B28;
+      --gold:        #F5A800;
+      --gold2:       #C98000;
+      --white:       #FFFFFF;
+      --muted:       #8A9BB5;
+      --border:      rgba(245,168,0,0.12);
+      --cream:       #F5EDD8;
+      --terracotta:  #C4622D;
+      --amber-warm:  rgba(196, 98, 45, 0.18);
+    }
+
+    /* ── SERIF ── */
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .ch-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+    }
+    .ch-title em { font-style: italic; color: var(--gold); }
+
+    /* ── CHAPTER BASE ── */
+    .chapter { position: relative; overflow: hidden; }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 64px;
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      background: rgba(8,12,20,0.6);
+      border-bottom: 1px solid rgba(245,168,0,0.06);
+      transition: background 0.4s, border-color 0.4s;
+    }
+    nav.scrolled { background: rgba(8,12,20,0.96); border-color: rgba(245,168,0,0.12); }
+
+    .logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .logo-mark { width: 40px; height: 40px; flex-shrink: 0; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1; }
+    .logo-text .t1 { font-size: 18px; font-weight: 800; color: var(--white); letter-spacing: -.5px; }
+    .logo-text .t2 { font-size: 10px; font-weight: 700; color: var(--gold); letter-spacing: 2.5px; text-transform: uppercase; margin-top: 2px; }
+
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; letter-spacing: .3px; transition: color .25s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta { background: var(--gold) !important; color: #000 !important; font-weight: 700 !important; padding: 10px 22px !important; border-radius: 8px !important; font-size: 13px !important; transition: all .25s !important; }
+    .nav-cta:hover { background: #fff !important; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(245,168,0,.28) !important; }
+
+    /* ── HERO ── */
+    #hero { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    #globe-canvas { position: relative; z-index: 1; cursor: grab; display: block; }
+    #globe-canvas:active { cursor: grabbing; }
+
+    /* Overlays */
+    .h-tl { position: absolute; top: 88px; left: 48px; z-index: 10; opacity: 0; transform: translateX(-28px); }
+    .h-tl h1 { font-size: clamp(28px,3.5vw,52px); font-weight: 900; letter-spacing: -1.5px; line-height: 1; margin-bottom: 6px; }
+    .h-tl .copy { font-size: 12px; color: var(--muted); font-family: monospace; margin-bottom: 14px; }
+    .h-tl .logo-row { display: flex; align-items: center; gap: 8px; }
+    .h-tl .logo-row svg { width: 28px; height: 28px; }
+    .h-tl .logo-row span { font-size: 12px; color: var(--muted); }
+
+    .h-tr { position: absolute; top: 88px; right: 48px; z-index: 10; text-align: right; max-width: 240px; opacity: 0; transform: translateX(28px); }
+    .h-tr .lbl { font-size: 11px; color: var(--gold); letter-spacing: 2px; font-weight: 700; margin-bottom: 12px; font-family: monospace; }
+    .h-tr p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+
+    .h-bl { position: absolute; bottom: 36px; left: 48px; z-index: 10; opacity: 0; transform: translateY(16px); }
+    .h-bl .stxt { font-size: 12px; color: var(--muted); font-family: monospace; display: flex; flex-direction: column; gap: 6px; }
+    .h-bl .arr { color: var(--gold); animation: bounce 2s ease infinite; display: inline-block; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.5)} }
+
+    .h-bc { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%) translateY(16px); z-index: 10; display: flex; gap: 14px; opacity: 0; }
+
+    .btn-gold { display: inline-flex; align-items: center; gap: 8px; background: var(--gold); color: #000; padding: 13px 28px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; transition: all .3s; }
+    .btn-gold:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 16px 40px rgba(245,168,0,.22); }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--white); padding: 13px 28px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid rgba(255,255,255,.15); transition: all .3s; }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    /* ── STATS ── */
+    #stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4,1fr); background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .stat { padding: 48px 28px; text-align: center; border-right: 1px solid var(--border); position: relative; overflow: hidden; }
+    .stat:last-child { border-right: none; }
+    .stat::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(245,168,0,.05) 0%, transparent 60%); opacity: 0; transition: opacity .4s; }
+    .stat:hover::before { opacity: 1; }
+    .stat-num { font-size: 52px; font-weight: 900; color: var(--gold); letter-spacing: -2px; line-height: 1; margin-bottom: 8px; }
+    .stat-lbl { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+    /* ── SECTION SHARED ── */
+    .sw { padding: 120px 64px; }
+    .sw.alt { background: var(--surface); }
+
+    .eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+    .sec-title { font-size: clamp(28px,3.2vw,48px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px; }
+    .sec-sub { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 520px; margin-bottom: 64px; }
+
+    /* ── SERVICES ── */
+    .svc-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 18px; }
+
+    .svc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 38px 26px; transition: all .45s cubic-bezier(.23,1,.32,1); position: relative; overflow: hidden; transform-style: preserve-3d; cursor: default; }
+    .svc-card::after { content:''; position: absolute; top:0; left:0; right:0; height: 1px; background: linear-gradient(90deg,transparent,var(--gold),transparent); transform: scaleX(0); transition: transform .4s; }
+    .svc-card:hover::after { transform: scaleX(1); }
+    .svc-card:hover { border-color: rgba(245,168,0,.32); box-shadow: 0 28px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(245,168,0,.06); }
+
+    .svc-ico { width: 50px; height: 50px; border-radius: 13px; background: rgba(245,168,0,.1); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 22px; }
+    .svc-name { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .svc-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ── REACH ── */
+    .reach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+    .reach-head { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; margin-bottom: 12px; }
+    .reach-badge { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(245,168,0,.12); color: var(--gold); padding: 4px 10px; border-radius: 100px; }
+    .reach-desc { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 28px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 9px; }
+    .tag { background: var(--surf2); border: 1px solid var(--border); color: rgba(255,255,255,.7); font-size: 13px; font-weight: 500; padding: 7px 15px; border-radius: 100px; cursor: default; transition: all .25s; }
+    .tag:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,168,0,.06); }
+
+    /* ── WHY ── */
+    .why-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 26px; }
+    .why-card { padding: 46px 38px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); transition: all .4s; position: relative; overflow: hidden; }
+    .why-card::before { content:''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(245,168,0,.04) 0%, transparent 50%); opacity: 0; transition: opacity .4s; }
+    .why-card:hover::before { opacity: 1; }
+    .why-card:hover { border-color: rgba(245,168,0,.28); transform: translateY(-6px); }
+    .why-ico { width: 52px; height: 52px; border-radius: 13px; background: rgba(245,168,0,.1); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 26px; }
+    .why-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    .why-text { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+    /* ── FOOTER ── */
+    footer { padding: 64px; background: var(--surface); border-top: 1px solid var(--border); }
+    .ft-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 56px; }
+    .ft-brand p { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 280px; margin-top: 16px; }
+    .ft-cols { display: flex; gap: 72px; }
+    .ft-col h4 { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .ft-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .ft-col a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .25s; }
+    .ft-col a:hover { color: var(--white); }
+    .ft-bottom { border-top: 1px solid var(--border); padding-top: 30px; display: flex; justify-content: space-between; align-items: center; }
+    .ft-bottom p { color: var(--muted); font-size: 13px; }
+    .ft-bottom span { color: var(--gold); }
+
+    .reveal { opacity: 0; transform: translateY(40px); }
+
+    @media (max-width: 1100px) {
+      nav { padding: 18px 32px; }
+      .svc-grid { grid-template-columns: repeat(3,1fr); }
+      .sw { padding: 80px 32px; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 20px; }
+      .h-tl { top: 72px; left: 20px; }
+      .h-tl h1 { font-size: clamp(20px,5vw,32px); }
+      .h-tr { top: 72px; right: 20px; max-width: 160px; }
+      .h-bl { bottom: 20px; left: 20px; }
+      .h-bc { bottom: 20px; gap: 10px; }
+      #stats { grid-template-columns: 1fr 1fr; }
+      .svc-grid { grid-template-columns: 1fr 1fr; }
+      .reach-grid, .why-grid { grid-template-columns: 1fr; }
+      .ft-top { flex-direction: column; gap: 40px; }
+      .ft-cols { flex-wrap: wrap; gap: 36px; }
+      .sw { padding: 60px 24px; }
+      footer { padding: 48px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <a href="#hero" class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="20" fill="#0F1420"/>
+      <path d="M10 14 C9 14 8 22 10 28 C12 33 17 35 21 34 C25 33 26 28 26 23 L26 14.5 C26 12.5 23.5 11.5 19.5 11.5 C14.5 11.5 10 14 10 14Z" fill="#D8D8D8"/>
+      <path d="M14.5 17 C14.5 17 12 23 13 29 C14 32 17 34 17 34 C17 34 11.5 27 14.5 17Z" fill="#444"/>
+      <path d="M26 14.5 C26 14.5 35.5 13.5 37 21 C38 27 31 29 27 26 C24 24 26 19 26 14.5Z" fill="#F5A800"/>
+      <path d="M29 16 C31 16 35 17 36.5 21 C35 18 32 17 29 16Z" fill="#C98000" opacity="0.6"/>
+      <circle cx="23" cy="12.5" r="4" fill="#F5A800"/>
+      <circle cx="23" cy="12.5" r="2.3" fill="#111"/>
+      <circle cx="22" cy="11.5" r=".8" fill="#fff"/>
+    </svg>
+    <div class="logo-text">
+      <span class="t1">Toucan</span>
+      <span class="t2">India</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#reach">Destinations</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-bg"></canvas>
+  <canvas id="globe-canvas"></canvas>
+
+  <!-- top-left: branding -->
+  <div class="h-tl">
+    <div class="logo-row">
+      <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:36px;height:36px">
+        <circle cx="20" cy="20" r="20" fill="#0F1420"/>
+        <path d="M10 14 C9 14 8 22 10 28 C12 33 17 35 21 34 C25 33 26 28 26 23 L26 14.5 C26 12.5 23.5 11.5 19.5 11.5 C14.5 11.5 10 14 10 14Z" fill="#D8D8D8"/>
+        <path d="M14.5 17 C14.5 17 12 23 13 29 C14 32 17 34 17 34 C17 34 11.5 27 14.5 17Z" fill="#444"/>
+        <path d="M26 14.5 C26 14.5 35.5 13.5 37 21 C38 27 31 29 27 26 C24 24 26 19 26 14.5Z" fill="#F5A800"/>
+        <path d="M29 16 C31 16 35 17 36.5 21 C35 18 32 17 29 16Z" fill="#C98000" opacity="0.6"/>
+        <circle cx="23" cy="12.5" r="4" fill="#F5A800"/>
+        <circle cx="23" cy="12.5" r="2.3" fill="#111"/>
+        <circle cx="22" cy="11.5" r=".8" fill="#fff"/>
+      </svg>
+      <span>TOUCAN INDIA</span>
+    </div>
+    <h1>Where Every<br>Event Becomes<br>an <em>Experience</em></h1>
+    <p class="copy">MICE & CORPORATE TRAVEL</p>
+  </div>
+
+  <!-- top-right: tagline -->
+  <div class="h-tr">
+    <p class="lbl">SPECIALISTS</p>
+    <p>MICE & Corporate Travel Specialists —<br>India & Beyond</p>
+  </div>
+
+  <!-- bottom-left: scroll indicator -->
+  <div class="h-bl">
+    <div class="stxt">
+      <span>SCROLL TO EXPLORE</span>
+      <span class="arr">↓</span>
+    </div>
+  </div>
+
+  <!-- bottom-center: CTAs -->
+  <div class="h-bc">
+    <a href="#services" class="btn-gold">Explore Services →</a>
+    <a href="#contact" class="btn-ghost">Contact Us</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stat reveal"><div class="stat-num" data-target="5000">0</div><div class="stat-lbl">Events Delivered</div></div>
+  <div class="stat reveal"><div class="stat-num" data-target="50">0</div><div class="stat-lbl">Destinations Worldwide</div></div>
+  <div class="stat reveal"><div class="stat-num" data-target="200">0</div><div class="stat-lbl">Corporate Clients</div></div>
+  <div class="stat reveal"><div class="stat-num" data-target="15">0</div><div class="stat-lbl">Years of Excellence</div></div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="sw">
+  <p class="eyebrow">What We Do</p>
+  <h2 class="sec-title">End-to-End MICE<br>& Corporate Solutions</h2>
+  <p class="sec-sub">From intimate board meetings to large-scale international conferences — we handle every detail, every time.</p>
+  <div class="svc-grid">
+    <div class="svc-card reveal" data-tilt><div class="svc-ico">🏛️</div><div class="svc-name">Meetings</div><div class="svc-desc">Precision-planned corporate meetings with seamless logistics, AV setup, and bespoke hospitality.</div></div>
+    <div class="svc-card reveal" data-tilt><div class="svc-ico">✈️</div><div class="svc-name">Incentive Travel</div><div class="svc-desc">Bespoke reward trips designed to motivate and inspire — from exotic islands to European escapes.</div></div>
+    <div class="svc-card reveal" data-tilt><div class="svc-ico">🎤</div><div class="svc-name">Conferences</div><div class="svc-desc">Large-scale conference management — venue, speakers, delegates, and everything in between.</div></div>
+    <div class="svc-card reveal" data-tilt><div class="svc-ico">🏆</div><div class="svc-name">Exhibitions</div><div class="svc-desc">Trade show & exhibition logistics — booth design, delegate travel, and brand experiences.</div></div>
+    <div class="svc-card reveal" data-tilt><div class="svc-ico">🌐</div><div class="svc-name">Corporate Travel</div><div class="svc-desc">Managed travel programs — flights, hotels, visas, and 24/7 on-ground support worldwide.</div></div>
+  </div>
+</section>
+
+<!-- REACH -->
+<section id="reach" class="sw alt">
+  <p class="eyebrow">Our Reach</p>
+  <h2 class="sec-title">India & Beyond</h2>
+  <p class="sec-sub">A network that spans continents, delivering world-class MICE experiences wherever business takes you.</p>
+  <div class="reach-grid">
+    <div class="reveal">
+      <div class="reach-head">🇮🇳 India <span class="reach-badge">Domestic</span></div>
+      <p class="reach-desc">Pan-India coverage across 30+ cities. From the deserts of Rajasthan to the backwaters of Kerala — we know every destination intimately.</p>
+      <div class="tags">
+        <span class="tag">Delhi</span><span class="tag">Mumbai</span><span class="tag">Goa</span><span class="tag">Jaipur</span>
+        <span class="tag">Udaipur</span><span class="tag">Kerala</span><span class="tag">Hyderabad</span><span class="tag">Bangalore</span>
+        <span class="tag">Agra</span><span class="tag">Shimla</span><span class="tag">Manali</span><span class="tag">Andaman</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="reach-head">🌍 International <span class="reach-badge">Global</span></div>
+      <p class="reach-desc">Curated international MICE experiences across 50+ destinations — powered by our global DMC network and on-ground partners.</p>
+      <div class="tags">
+        <span class="tag">🇹🇭 Thailand</span><span class="tag">🇦🇪 Dubai</span><span class="tag">🇸🇬 Singapore</span><span class="tag">🇮🇩 Bali</span>
+        <span class="tag">🇲🇻 Maldives</span><span class="tag">🇬🇧 London</span><span class="tag">🇫🇷 Paris</span><span class="tag">🇨🇭 Switzerland</span>
+        <span class="tag">🇳🇱 Amsterdam</span><span class="tag">🇮🇹 Italy</span><span class="tag">🇲🇾 Malaysia</span><span class="tag">🇯🇵 Japan</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" class="sw">
+  <p class="eyebrow">Why Us</p>
+  <h2 class="sec-title">The Toucan Advantage</h2>
+  <p class="sec-sub">15 years of expertise. 5000+ events. One trusted partner for all your MICE & corporate travel needs.</p>
+  <div class="why-grid">
+    <div class="why-card reveal"><div class="why-ico">⚡</div><div class="why-title">Seamless Execution</div><p class="why-text">Every event runs like clockwork. Our operations team manages every detail — from pre-event planning to post-event wrap-up — with zero compromise on quality.</p></div>
+    <div class="why-card reveal"><div class="why-ico">🌏</div><div class="why-title">Pan-India & Global Reach</div><p class="why-text">A network spanning 30+ Indian cities and 50+ international destinations. Wherever your event needs to happen, we have boots on the ground.</p></div>
+    <div class="why-card reveal"><div class="why-ico">🎯</div><div class="why-title">End-to-End Management</div><p class="why-text">Venue sourcing, travel logistics, accommodation, delegate management, AV production — one partner for everything. No coordination headaches.</p></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <a href="#hero" class="logo">
+        <svg class="logo-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="20" fill="#151B28"/><path d="M10 14 C9 14 8 22 10 28 C12 33 17 35 21 34 C25 33 26 28 26 23 L26 14.5 C26 12.5 23.5 11.5 19.5 11.5 C14.5 11.5 10 14 10 14Z" fill="#D8D8D8"/><path d="M14.5 17 C14.5 17 12 23 13 29 C14 32 17 34 17 34 C17 34 11.5 27 14.5 17Z" fill="#444"/><path d="M26 14.5 C26 14.5 35.5 13.5 37 21 C38 27 31 29 27 26 C24 24 26 19 26 14.5Z" fill="#F5A800"/><circle cx="23" cy="12.5" r="4" fill="#F5A800"/><circle cx="23" cy="12.5" r="2.3" fill="#111"/><circle cx="22" cy="11.5" r=".8" fill="#fff"/></svg>
+        <div class="logo-text"><span class="t1">Toucan</span><span class="t2">India</span></div>
+      </a>
+      <p>MICE & Corporate Travel Specialists — India & Beyond. Crafting extraordinary experiences since 2009.</p>
+    </div>
+    <div class="ft-cols">
+      <div class="ft-col"><h4>Navigate</h4><ul><li><a href="#hero">Home</a></li><li><a href="#services">Services</a></li><li><a href="#reach">Destinations</a></li><li><a href="#why">About</a></li></ul></div>
+      <div class="ft-col"><h4>Services</h4><ul><li><a href="#">Meetings</a></li><li><a href="#">Incentive Travel</a></li><li><a href="#">Conferences</a></li><li><a href="#">Exhibitions</a></li><li><a href="#">Corporate Travel</a></li></ul></div>
+      <div class="ft-col"><h4>Contact</h4><ul><li><a href="mailto:hello@toucanindia.com">hello@toucanindia.com</a></li><li><a href="tel:+910000000000">+91 XXXX XXX XXX</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li></ul></div>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <p>© 2026 <span>Toucan India</span>. All rights reserved.</p>
+    <p>Made with <span>♥</span> for extraordinary events.</p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   GLOBE
+   ============================================================ */
+(function () {
+  const canvas = document.getElementById('globe-canvas');
+  const parent = canvas.parentElement;
+
+  function sz() {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w < 768) return Math.min(w * 0.96, h * 0.72);
+    return Math.round(Math.min(w, h) * 0.92);
+  }
+
+  let S = sz();
+  const scene  = new THREE.Scene();
+  const cam    = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  cam.position.z = 2.7;
+
+  const rend = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  rend.setSize(S, S);
+  rend.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  /* REAL EARTH TEXTURES */
+  const loader = new THREE.TextureLoader();
+  const BASE = 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/';
+  const earthTex = loader.load(BASE + 'earth_atmos_2048.jpg');
+  const specTex  = loader.load(BASE + 'earth_specular_2048.jpg');
+  const normTex  = loader.load(BASE + 'earth_normal_2048.jpg');
+  const cloudTex = loader.load(BASE + 'earth_clouds_1024.png');
+
+  /* GLOBE */
+  const globeMat = new THREE.MeshPhongMaterial({
+    map: earthTex, specularMap: specTex, normalMap: normTex,
+    specular: new THREE.Color(0x666666), shininess: 30,
+  });
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 96), globeMat);
+  globe.rotation.x = 0.26;
+  scene.add(globe);
+
+  /* CLOUD LAYER */
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(1.013, 64, 64),
+    new THREE.MeshPhongMaterial({ map: cloudTex, transparent: true, opacity: 0.7, depthWrite: false })
+  );
+  globe.add(clouds);
+
+  /* ATMOSPHERE — blue rim glow (BackSide: normals point inward, dot≈-1 at centre, ≈0 at rim) */
+  const atmVS=`varying vec3 vN; void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+  scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(1.25, 64, 64),
+    new THREE.ShaderMaterial({
+      uniforms:{},
+      vertexShader: atmVS,
+      fragmentShader:`varying vec3 vN; void main(){
+        float rim=1.0-abs(dot(vN,vec3(0,0,1.)));
+        float i=pow(rim,3.2);
+        vec3 c=mix(vec3(.12,.35,1.),vec3(.45,.78,1.),smoothstep(.4,1.,rim));
+        gl_FragColor=vec4(c,i*.7);}`,
+      side:THREE.BackSide, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false
+    })
+  ));
+  /* inner haze */
+  scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(1.055, 64, 64),
+    new THREE.ShaderMaterial({
+      uniforms:{},
+      vertexShader: atmVS,
+      fragmentShader:`varying vec3 vN; void main(){
+        float rim=1.0-abs(dot(vN,vec3(0,0,1.)));
+        float i=pow(rim,4.5);
+        gl_FragColor=vec4(vec3(.2,.5,1.),i*.28);}`,
+      side:THREE.BackSide, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false
+    })
+  ));
+
+  /* 20 WORLD MONUMENTS */
+  const mM=new THREE.MeshPhongMaterial({color:0xF0EBE0,emissive:0x2A2018,shininess:55});
+  const gM=new THREE.MeshPhongMaterial({color:0xD4A855,emissive:0x2A1800,shininess:40});
+  const sM=new THREE.MeshPhongMaterial({color:0xE8F0FF,emissive:0x1A2030,shininess:60});
+  const rM=new THREE.MeshPhongMaterial({color:0x777799,emissive:0x111122,shininess:20});
+
+  function B(w,h,d,m=mM){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);}
+  function C(rt,rb,h,s=8,m=mM){return new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),m);}
+  function Sp(r,m=mM){return new THREE.Mesh(new THREE.SphereGeometry(r,8,8),m);}
+  function K(r,h,s=4,m=mM){return new THREE.Mesh(new THREE.ConeGeometry(r,h,s),m);}
+  function p(g,mesh,x,y,z){mesh.position.set(x,y,z);g.add(mesh);}
+
+  function M(lat,lng,fn){
+    const phi=(90-lat)*Math.PI/180,theta=(lng+180)*Math.PI/180;
+    const pos=new THREE.Vector3(-Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta));
+    const g=new THREE.Group(); fn(g);
+    g.scale.set(5.5,5.5,5.5);
+    g.position.copy(pos);
+    g.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),pos.clone().normalize()));
+    globe.add(g);
+  }
+
+  // 1 · Eiffel Tower, Paris
+  M(48.858,2.294,g=>{
+    p(g,C(.009,.014,.005,4),0,.0025,0);
+    p(g,C(.005,.009,.011,4),0,.011,0);
+    p(g,C(.001,.005,.013,4),0,.022,0);
+    p(g,C(.0004,.001,.008,6),0,.032,0);
+  });
+  // 2 · Burj Khalifa, Dubai
+  M(25.197,55.274,g=>{
+    p(g,C(.007,.010,.03,6),0,.015,0);
+    p(g,C(.004,.007,.015,6),0,.037,0);
+    p(g,C(.002,.004,.010,6),0,.049,0);
+    p(g,C(.0004,.002,.010,4),0,.059,0);
+  });
+  // 3 · Taj Mahal, Agra
+  M(27.175,78.042,g=>{
+    p(g,B(.022,.004,.022),0,.002,0);
+    p(g,B(.008,.008,.008),0,.010,0);
+    p(g,Sp(.006),0,.019,0);
+    p(g,C(.0008,.0015,.007,8),0,.026,0);
+    [[-0.009,-0.009],[0.009,-0.009],[-0.009,0.009],[0.009,0.009]].forEach(([x,z])=>p(g,C(.0015,.002,.013,6),x,.006,z));
+  });
+  // 4 · Pyramids of Giza
+  M(29.979,31.134,g=>{
+    p(g,K(.015,.019,4,gM),0,.0095,0);
+    p(g,K(.010,.014,4,new THREE.MeshPhongMaterial({color:0xC89840,emissive:0x201000})),-.019,.007,0);
+    p(g,K(.008,.011,4,new THREE.MeshPhongMaterial({color:0xBB8830,emissive:0x180C00})),.017,.0055,.010);
+  });
+  // 5 · Colosseum, Rome
+  M(41.890,12.492,g=>{
+    [.001,.007,.013].forEach(y=>{
+      const r=new THREE.Mesh(new THREE.TorusGeometry(.013,.004,8,32),mM);
+      r.rotation.x=Math.PI/2; r.position.y=y; g.add(r);
+    });
+  });
+  // 6 · Statue of Liberty, NYC
+  M(40.689,-74.044,g=>{
+    p(g,B(.007,.012,.007),0,.006,0);
+    p(g,C(.003,.004,.013,8),0,.018,0);
+    p(g,K(.004,.006,8),0,.028,0);
+    p(g,C(.001,.001,.005,6),0,.036,0);
+    p(g,Sp(.002,new THREE.MeshPhongMaterial({color:0xF5A800,emissive:0x884400})),0,.040,0);
+  });
+  // 7 · Big Ben, London
+  M(51.500,-0.124,g=>{
+    p(g,B(.010,.004,.010),0,.002,0);
+    p(g,B(.008,.026,.008),0,.017,0);
+    p(g,B(.011,.005,.011),0,.032,0);
+    p(g,K(.005,.013,4),0,.043,0);
+  });
+  // 8 · Sydney Opera House
+  M(-33.856,151.215,g=>{
+    p(g,B(.020,.003,.014),0,.0015,0);
+    [[.007,.007,0],[-.004,.009,.003],[.006,.006,-.005]].forEach(([x,y,z])=>{
+      const sh=new THREE.Mesh(new THREE.SphereGeometry(.008,8,8,0,Math.PI,0,Math.PI*.55),mM);
+      sh.position.set(x,y,z); g.add(sh);
+    });
+  });
+  // 9 · Angkor Wat, Cambodia
+  M(13.412,103.866,g=>{
+    p(g,B(.022,.003,.022),0,.0015,0);
+    [[0,.015,0],[.008,.011,.008],[-.008,.011,.008],[.008,.011,-.008],[-.008,.011,-.008]].forEach(([x,y,z],i)=>{
+      const h=i===0?.018:.013;
+      p(g,C(.002+(i===0?.001:0),.004+(i===0?.001:0),h,8),x,y,z);
+      p(g,K(.003+(i===0?.001:0),.007,8),x,y+h/2+.003,z);
+    });
+  });
+  // 10 · Christ the Redeemer, Rio
+  M(-22.951,-43.210,g=>{
+    p(g,C(.003,.004,.012,8),0,.006,0);
+    p(g,C(.002,.003,.013,8),0,.018,0);
+    p(g,Sp(.003),0,.027,0);
+    p(g,B(.018,.002,.002),0,.020,0);
+  });
+  // 11 · Machu Picchu, Peru
+  M(-13.163,-72.544,g=>{
+    p(g,B(.018,.003,.026),0,.0015,0);
+    [[0,0,.02],[-.012,.003,.016],[.012,.003,.016],[0,.006,.008],[-.010,.003,0],[.010,.003,0]].forEach(([x,y,z])=>p(g,B(.007,.005,.006),x,.0025+y,z));
+  });
+  // 12 · Petronas Towers, KL
+  M(3.157,101.712,g=>{
+    [-.007,.007].forEach(x=>{
+      p(g,C(.004,.006,.030,8),x,.015,0);
+      p(g,C(.003,.004,.012,8),x,.036,0);
+      p(g,C(.001,.003,.009,8),x,.046,0);
+      p(g,C(.0004,.001,.006,6),x,.054,0);
+    });
+    p(g,B(.014,.002,.004),0,.018,0);
+  });
+  // 13 · Sagrada Família, Barcelona
+  M(41.403,2.174,g=>{
+    [[0,0,.040],[.007,0,.030],[-.007,0,.030],[0,.007,.030],[0,-.007,.030],[.005,.005,.028],[-.005,.005,.028],[.005,-.005,.028]].forEach(([x,z,h])=>{
+      p(g,C(.0015,.003,h,6),x,h/2,z);
+      p(g,K(.003,.008,6),x,h+.003,z);
+    });
+  });
+  // 14 · Mount Fuji, Japan
+  M(35.360,138.727,g=>{
+    p(g,K(.024,.028,8,rM),0,.014,0);
+    p(g,K(.007,.012,8,sM),0,.026,0);
+  });
+  // 15 · Parthenon, Athens
+  M(37.971,23.726,g=>{
+    p(g,B(.022,.005,.012),0,.0025,0);
+    for(let i=0;i<6;i++) p(g,C(.0012,.0012,.012,8),-.010+i*.004,.009,0);
+    p(g,B(.024,.003,.013),0,.017,0);
+    const rf=new THREE.Mesh(new THREE.CylinderGeometry(0,.012,.006,4),mM); rf.position.y=.021; g.add(rf);
+  });
+  // 16 · Hagia Sophia, Istanbul
+  M(41.008,28.980,g=>{
+    p(g,B(.018,.012,.018),0,.006,0);
+    p(g,Sp(.010),0,.017,0);
+    [[.012,.009],[-.012,.009],[.012,-.009],[-.012,-.009]].forEach(([x,z])=>{
+      p(g,C(.0016,.002,.018,8),x,.009,z);
+      p(g,K(.002,.006,8),x,.021,z);
+    });
+  });
+  // 17 · Stonehenge, UK
+  M(51.179,-1.826,g=>{
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      const st=B(.003,.012,.003); st.position.set(Math.cos(a)*.013,.006,Math.sin(a)*.013); g.add(st);
+    }
+    for(let i=0;i<8;i+=2){
+      const a=(i+.5)/8*Math.PI*2;
+      const lt=B(.007,.003,.003); lt.position.set(Math.cos(a)*.013,.013,Math.sin(a)*.013); g.add(lt);
+    }
+  });
+  // 18 · Gateway Arch, St. Louis
+  M(38.624,-90.184,g=>{
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(.013,.002,8,24,Math.PI),mM);
+    arch.rotation.z=Math.PI; arch.position.y=.013; g.add(arch);
+  });
+  // 19 · Leaning Tower of Pisa
+  M(43.722,10.396,g=>{
+    for(let i=0;i<8;i++){
+      const t=C(.0042,.005,.004,12); t.position.set(i*.0003,.002+i*.004,0); g.add(t);
+    }
+    p(g,C(.002,.004,.004,12),.002,.034,0);
+  });
+  // 20 · Chichen Itza, Mexico
+  M(20.682,-88.568,g=>{
+    [[.016,.003],[.011,.003],[.007,.003],[.004,.003],[.002,.003]].forEach(([s,h],i)=>p(g,B(s*2,h,s*2),0,.001+i*(h+.001),0));
+    p(g,B(.004,.005,.004),0,.017,0);
+  });
+
+  /* CONNECTION ARCS */
+  (function(){
+    function toV(lat,lng){
+      const phi=(90-lat)*Math.PI/180,theta=(lng+180)*Math.PI/180;
+      return new THREE.Vector3(-Math.sin(phi)*Math.cos(theta),Math.cos(phi),Math.sin(phi)*Math.sin(theta));
+    }
+    function arc(la1,lo1,la2,lo2,lift){
+      lift=lift||1.30;
+      const a=toV(la1,lo1),b=toV(la2,lo2);
+      const mid=a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(lift);
+      const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+      const geo=new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+      globe.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x88bbff,transparent:true,opacity:.30})));
+    }
+    // Europe cluster
+    arc(48.858,2.294, 51.500,-0.124);   // Eiffel ↔ Big Ben
+    arc(48.858,2.294, 41.890,12.492);   // Eiffel ↔ Colosseum
+    arc(48.858,2.294, 41.403,2.174);    // Eiffel ↔ Sagrada
+    arc(51.500,-0.124, 51.179,-1.826);  // Big Ben ↔ Stonehenge
+    arc(41.890,12.492, 43.722,10.396);  // Colosseum ↔ Pisa
+    arc(41.890,12.492, 37.971,23.726);  // Colosseum ↔ Parthenon
+    arc(37.971,23.726, 41.008,28.980);  // Parthenon ↔ Hagia Sophia
+    // Europe → Middle East → Asia
+    arc(41.008,28.980, 29.979,31.134);  // Hagia Sophia ↔ Pyramids
+    arc(29.979,31.134, 25.197,55.274);  // Pyramids ↔ Burj Khalifa
+    arc(25.197,55.274, 27.175,78.042);  // Burj ↔ Taj Mahal
+    arc(27.175,78.042, 13.412,103.866); // Taj ↔ Angkor Wat
+    arc(13.412,103.866, 3.157,101.712); // Angkor ↔ Petronas
+    arc(3.157,101.712, 35.360,138.727); // Petronas ↔ Fuji
+    arc(3.157,101.712, -33.856,151.215,1.26); // Petronas ↔ Sydney
+    // Americas
+    arc(40.689,-74.044, 38.624,-90.184); // Liberty ↔ Gateway Arch
+    arc(40.689,-74.044, -22.951,-43.210,1.32); // Liberty ↔ Christ
+    arc(-22.951,-43.210, -13.163,-72.544); // Christ ↔ Machu Picchu
+    arc(20.682,-88.568, -13.163,-72.544); // Chichen ↔ Machu Picchu
+    arc(20.682,-88.568, 40.689,-74.044);  // Chichen ↔ Liberty
+  })();
+
+  /* STARS */
+  const sPos=new Float32Array(5000*3);
+  for(let i=0;i<5000;i++){
+    const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(38+Math.random()*30);
+    sPos[i*3]=v.x;sPos[i*3+1]=v.y;sPos[i*3+2]=v.z;
+  }
+  const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.1,transparent:true,opacity:.52})));
+
+  /* LIGHTS */
+  scene.add(new THREE.AmbientLight(0xffffff,.45));
+  const sun=new THREE.DirectionalLight(0xfff8f0,.21); sun.position.set(5,3,5); scene.add(sun);
+  const fill=new THREE.PointLight(0x2244bb,.4,20); fill.position.set(-4,-2,-2); scene.add(fill);
+
+  /* DRAG */
+  let drag=false,px=0,py=0,vx=0,vy=0;
+  canvas.addEventListener('mousedown',e=>{drag=true;px=e.clientX;py=e.clientY;vx=vy=0;});
+  window.addEventListener('mouseup',()=>{drag=false;});
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    vx=(e.clientX-px)*.0042; vy=(e.clientY-py)*.0042;
+    globe.rotation.y+=vx; globe.rotation.x+=vy;
+    px=e.clientX; py=e.clientY;
+  });
+  canvas.addEventListener('touchstart',e=>{drag=true;px=e.touches[0].clientX;py=e.touches[0].clientY;},{passive:true});
+  canvas.addEventListener('touchend',()=>{drag=false;});
+  canvas.addEventListener('touchmove',e=>{
+    if(!drag)return;
+    vx=(e.touches[0].clientX-px)*.004; vy=(e.touches[0].clientY-py)*.004;
+    globe.rotation.y+=vx; globe.rotation.x+=vy;
+    px=e.touches[0].clientX; py=e.touches[0].clientY;
+  },{passive:true});
+
+  /* ANIMATE */
+  const clk=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t=clk.getElapsedTime();
+    if(!drag){ vx*=.94;vy*=.94; globe.rotation.y+=.0022+vx; globe.rotation.x+=vy; }
+    clouds.rotation.y+=.00028;
+
+    rend.render(scene,cam);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{ S=sz(); rend.setSize(S,S); });
+})();
+
+/* ============================================================
+   PARTICLES BG
+   ============================================================ */
+(function(){
+  const c=document.getElementById('hero-bg'), ctx=c.getContext('2d');
+  let W,H,P=[];
+  function resize(){ W=c.width=innerWidth; H=c.height=innerHeight; }
+  function init(){ P=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+.3,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,a:Math.random()*.3+.07})); }
+  function draw(){ ctx.clearRect(0,0,W,H); P.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(245,168,0,${p.a})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}); requestAnimationFrame(draw); }
+  resize(); init(); draw();
+  window.addEventListener('resize',()=>{ resize(); init(); });
+})();
+
+/* ============================================================
+   GSAP
+   ============================================================ */
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.to('.h-tl', {opacity:1,x:0,duration:1.0,delay:.4,ease:'power3.out'});
+gsap.to('.h-tr', {opacity:1,x:0,duration:1.0,delay:.6,ease:'power3.out'});
+gsap.to('.h-bl', {opacity:1,y:0,duration:.8,delay:.9,ease:'power3.out'});
+gsap.to('.h-bc', {opacity:1,y:0,duration:.8,delay:1.0,ease:'power3.out'});
+
+gsap.utils.toArray('.reveal').forEach(el=>{
+  gsap.to(el,{opacity:1,y:0,duration:.9,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 85%',once:true}});
+});
+
+document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
+  const tgt=parseInt(el.dataset.target);
+  ScrollTrigger.create({trigger:el,start:'top 82%',once:true,
+    onEnter(){gsap.to({v:0},{v:tgt,duration:2.2,ease:'power2.out',onUpdate(){el.textContent=Math.round(this.targets()[0].v).toLocaleString()+'+';}});}
+  });
+});
+
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(700px) rotateX(${-y*14}deg) rotateY(${x*14}deg) translateZ(12px) translateY(-10px)`;
+  });
+  card.addEventListener('mouseleave',()=>{ card.style.transform=''; });
+});
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>40);
+});
+</script>
+</body>
+</html>
