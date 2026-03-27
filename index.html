@@ -147,14 +147,69 @@
     .svc-name { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
     .svc-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
 
-    /* ── REACH ── */
-    .reach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
-    .reach-head { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; margin-bottom: 12px; }
-    .reach-badge { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(245,168,0,.12); color: var(--gold); padding: 4px 10px; border-radius: 100px; }
-    .reach-desc { font-size: 15px; color: var(--muted); line-height: 1.75; margin-bottom: 28px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 9px; }
-    .tag { background: var(--surf2); border: 1px solid var(--border); color: rgba(255,255,255,.7); font-size: 13px; font-weight: 500; padding: 7px 15px; border-radius: 100px; cursor: default; transition: all .25s; }
-    .tag:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,168,0,.06); }
+    /* ── CHAPTER 5: THE WORLD ── */
+    #world { background: var(--surface); padding: 120px 64px; }
+    .world-intro { margin-bottom: 64px; }
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .dest-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4/5;
+      cursor: pointer;
+    }
+    .dest-card img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.9s cubic-bezier(.23,1,.32,1);
+    }
+    .dest-card:hover img { transform: scale(1.07); }
+    .dest-card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top,
+        rgba(8,12,20,0.88) 0%,
+        rgba(8,12,20,0.3) 50%,
+        transparent 100%);
+      transition: background 0.5s;
+    }
+    .dest-card:hover .dest-card-overlay {
+      background: linear-gradient(to top,
+        rgba(8,12,20,0.92) 0%,
+        rgba(8,12,20,0.4) 55%,
+        rgba(8,12,20,0.05) 100%);
+    }
+    .dest-card-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 28px 28px 32px;
+    }
+    .dest-card-region {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .dest-card-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px; font-weight: 700;
+      color: var(--white); margin-bottom: 6px;
+    }
+    .dest-card-desc {
+      font-size: 13px; color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+      transform: translateY(8px); opacity: 0;
+      transition: all 0.5s cubic-bezier(.23,1,.32,1);
+    }
+    .dest-card:hover .dest-card-desc { transform: translateY(0); opacity: 1; }
+    @media (max-width: 900px) {
+      #world { padding: 80px 24px; }
+      .dest-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .dest-grid { grid-template-columns: 1fr; }
+    }
 
     /* ── WHY ── */
     .why-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 26px; }
@@ -577,28 +632,65 @@
   </div>
 </section>
 
-<!-- REACH -->
-<section id="reach" class="sw alt">
-  <p class="eyebrow">Our Reach</p>
-  <h2 class="sec-title">India & Beyond</h2>
-  <p class="sec-sub">A network that spans continents, delivering world-class MICE experiences wherever business takes you.</p>
-  <div class="reach-grid">
-    <div class="reveal">
-      <div class="reach-head">🇮🇳 India <span class="reach-badge">Domestic</span></div>
-      <p class="reach-desc">Pan-India coverage across 30+ cities. From the deserts of Rajasthan to the backwaters of Kerala — we know every destination intimately.</p>
-      <div class="tags">
-        <span class="tag">Delhi</span><span class="tag">Mumbai</span><span class="tag">Goa</span><span class="tag">Jaipur</span>
-        <span class="tag">Udaipur</span><span class="tag">Kerala</span><span class="tag">Hyderabad</span><span class="tag">Bangalore</span>
-        <span class="tag">Agra</span><span class="tag">Shimla</span><span class="tag">Manali</span><span class="tag">Andaman</span>
+<!-- CHAPTER 5: THE WORLD -->
+<section id="world" class="chapter">
+  <div class="world-intro">
+    <p class="eyebrow">Chapter Five</p>
+    <h2 class="ch-title">Everywhere<br>you want to <em>be</em></h2>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=600&q=80" alt="Rajasthan" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">India — Domestic</div>
+        <div class="dest-card-name">Rajasthan</div>
+        <p class="dest-card-desc">Royal palaces, desert luxury, and an opulence that stops time.</p>
       </div>
     </div>
-    <div class="reveal">
-      <div class="reach-head">🌍 International <span class="reach-badge">Global</span></div>
-      <p class="reach-desc">Curated international MICE experiences across 50+ destinations — powered by our global DMC network and on-ground partners.</p>
-      <div class="tags">
-        <span class="tag">🇹🇭 Thailand</span><span class="tag">🇦🇪 Dubai</span><span class="tag">🇸🇬 Singapore</span><span class="tag">🇮🇩 Bali</span>
-        <span class="tag">🇲🇻 Maldives</span><span class="tag">🇬🇧 London</span><span class="tag">🇫🇷 Paris</span><span class="tag">🇨🇭 Switzerland</span>
-        <span class="tag">🇳🇱 Amsterdam</span><span class="tag">🇮🇹 Italy</span><span class="tag">🇲🇾 Malaysia</span><span class="tag">🇯🇵 Japan</span>
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=600&q=80" alt="Goa" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">India — Domestic</div>
+        <div class="dest-card-name">Goa</div>
+        <p class="dest-card-desc">Sun, sea, and celebrations that the whole team will talk about for years.</p>
+      </div>
+    </div>
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80" alt="Kerala" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">India — Domestic</div>
+        <div class="dest-card-name">Kerala</div>
+        <p class="dest-card-desc">Backwaters, spice trails, and a serenity that resets every mind.</p>
+      </div>
+    </div>
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80" alt="Dubai" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">International</div>
+        <div class="dest-card-name">Dubai</div>
+        <p class="dest-card-desc">Where ambition meets architecture — and hospitality is legendary.</p>
+      </div>
+    </div>
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80" alt="Bali" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">International</div>
+        <div class="dest-card-name">Bali</div>
+        <p class="dest-card-desc">Sacred, lush, and utterly unforgettable. Incentive travel perfected.</p>
+      </div>
+    </div>
+    <div class="dest-card reveal">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80" alt="Switzerland" />
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-info">
+        <div class="dest-card-region">International</div>
+        <div class="dest-card-name">Switzerland</div>
+        <p class="dest-card-desc">Alpine grandeur and European refinement in equal measure.</p>
       </div>
     </div>
   </div>
@@ -627,7 +719,7 @@
       <p>MICE & Corporate Travel Specialists — India & Beyond. Crafting extraordinary experiences since 2009.</p>
     </div>
     <div class="ft-cols">
-      <div class="ft-col"><h4>Navigate</h4><ul><li><a href="#hero">Home</a></li><li><a href="#services">Services</a></li><li><a href="#reach">Destinations</a></li><li><a href="#why">About</a></li></ul></div>
+      <div class="ft-col"><h4>Navigate</h4><ul><li><a href="#hero">Home</a></li><li><a href="#services">Services</a></li><li><a href="#world">Destinations</a></li><li><a href="#why">About</a></li></ul></div>
       <div class="ft-col"><h4>Services</h4><ul><li><a href="#">Meetings</a></li><li><a href="#">Incentive Travel</a></li><li><a href="#">Conferences</a></li><li><a href="#">Exhibitions</a></li><li><a href="#">Corporate Travel</a></li></ul></div>
       <div class="ft-col"><h4>Contact</h4><ul><li><a href="mailto:hello@toucanindia.com">hello@toucanindia.com</a></li><li><a href="tel:+910000000000">+91 XXXX XXX XXX</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li></ul></div>
     </div>
