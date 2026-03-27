@@ -426,6 +426,91 @@
       .moment-item:nth-child(4),
       .moment-item:nth-child(6) { margin-top: 0; }
     }
+    /* ── CHAPTER 6: THE INVITATION ── */
+    #invitation {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 64px;
+      overflow: hidden;
+    }
+    .inv-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.28) saturate(1.2);
+    }
+    .inv-warm {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(196,98,45,0.25) 0%, rgba(245,168,0,0.08) 60%, transparent 100%);
+    }
+    .inv-content {
+      position: relative; z-index: 1;
+      max-width: 680px;
+      width: 100%;
+    }
+    .inv-title {
+      font-size: clamp(36px, 5.5vw, 80px);
+      margin-bottom: 56px;
+    }
+    .inv-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .inv-field input,
+    .inv-field textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 15px;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .inv-field input::placeholder,
+    .inv-field textarea::placeholder { color: rgba(255,255,255,0.4); }
+    .inv-field input:focus,
+    .inv-field textarea:focus {
+      border-color: var(--gold);
+      background: rgba(245,168,0,0.06);
+    }
+    .inv-field textarea { resize: vertical; min-height: 120px; }
+    .inv-submit {
+      align-self: flex-start;
+      margin-top: 8px;
+      font-size: 15px;
+      padding: 16px 36px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ── SLIM FOOTER ── */
+    #footer-slim {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 32px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-slim-left { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+    .footer-slim-left a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .25s; }
+    .footer-slim-left a:hover { color: var(--white); }
+    .footer-slim-right { color: var(--muted); font-size: 13px; }
+    .footer-slim-right span { color: var(--gold); }
+    @media (max-width: 768px) {
+      #invitation { padding: 80px 24px; }
+      #footer-slim { padding: 28px 24px; flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -696,37 +781,39 @@
   </div>
 </section>
 
-<!-- WHY -->
-<section id="why" class="sw">
-  <p class="eyebrow">Why Us</p>
-  <h2 class="sec-title">The Toucan Advantage</h2>
-  <p class="sec-sub">15 years of expertise. 5000+ events. One trusted partner for all your MICE & corporate travel needs.</p>
-  <div class="why-grid">
-    <div class="why-card reveal"><div class="why-ico">⚡</div><div class="why-title">Seamless Execution</div><p class="why-text">Every event runs like clockwork. Our operations team manages every detail — from pre-event planning to post-event wrap-up — with zero compromise on quality.</p></div>
-    <div class="why-card reveal"><div class="why-ico">🌏</div><div class="why-title">Pan-India & Global Reach</div><p class="why-text">A network spanning 30+ Indian cities and 50+ international destinations. Wherever your event needs to happen, we have boots on the ground.</p></div>
-    <div class="why-card reveal"><div class="why-ico">🎯</div><div class="why-title">End-to-End Management</div><p class="why-text">Venue sourcing, travel logistics, accommodation, delegate management, AV production — one partner for everything. No coordination headaches.</p></div>
+<!-- CHAPTER 6: THE INVITATION -->
+<section id="invitation" class="chapter">
+  <div class="inv-bg"></div>
+  <div class="inv-warm"></div>
+  <div class="inv-content reveal">
+    <p class="eyebrow">Chapter Six</p>
+    <h2 class="ch-title inv-title">Let's create something<br><em>extraordinary</em> together</h2>
+    <form class="inv-form" onsubmit="return false;">
+      <div class="inv-field">
+        <input type="text" placeholder="Your name" autocomplete="name" />
+      </div>
+      <div class="inv-field">
+        <input type="text" placeholder="Your company" autocomplete="organization" />
+      </div>
+      <div class="inv-field">
+        <textarea placeholder="Tell us what you're planning — we'd love to hear it."></textarea>
+      </div>
+      <button type="submit" class="btn-gold inv-submit">Start the Conversation →</button>
+    </form>
   </div>
 </section>
 
-<!-- FOOTER -->
-<footer id="contact">
-  <div class="ft-top">
-    <div class="ft-brand">
-      <a href="#hero" class="logo">
-        <svg class="logo-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="20" fill="#151B28"/><path d="M10 14 C9 14 8 22 10 28 C12 33 17 35 21 34 C25 33 26 28 26 23 L26 14.5 C26 12.5 23.5 11.5 19.5 11.5 C14.5 11.5 10 14 10 14Z" fill="#D8D8D8"/><path d="M14.5 17 C14.5 17 12 23 13 29 C14 32 17 34 17 34 C17 34 11.5 27 14.5 17Z" fill="#444"/><path d="M26 14.5 C26 14.5 35.5 13.5 37 21 C38 27 31 29 27 26 C24 24 26 19 26 14.5Z" fill="#F5A800"/><circle cx="23" cy="12.5" r="4" fill="#F5A800"/><circle cx="23" cy="12.5" r="2.3" fill="#111"/><circle cx="22" cy="11.5" r=".8" fill="#fff"/></svg>
-        <div class="logo-text"><span class="t1">Toucan</span><span class="t2">India</span></div>
-      </a>
-      <p>MICE & Corporate Travel Specialists — India & Beyond. Crafting extraordinary experiences since 2009.</p>
-    </div>
-    <div class="ft-cols">
-      <div class="ft-col"><h4>Navigate</h4><ul><li><a href="#hero">Home</a></li><li><a href="#services">Services</a></li><li><a href="#world">Destinations</a></li><li><a href="#why">About</a></li></ul></div>
-      <div class="ft-col"><h4>Services</h4><ul><li><a href="#">Meetings</a></li><li><a href="#">Incentive Travel</a></li><li><a href="#">Conferences</a></li><li><a href="#">Exhibitions</a></li><li><a href="#">Corporate Travel</a></li></ul></div>
-      <div class="ft-col"><h4>Contact</h4><ul><li><a href="mailto:hello@toucanindia.com">hello@toucanindia.com</a></li><li><a href="tel:+910000000000">+91 XXXX XXX XXX</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li></ul></div>
-    </div>
+<!-- SLIM FOOTER -->
+<footer id="footer-slim">
+  <div class="footer-slim-left">
+    <a href="#hero">Toucan India</a>
+    <a href="#experience">The Experience</a>
+    <a href="#people">The People</a>
+    <a href="#world">The World</a>
+    <a href="mailto:hello@toucanindia.com">hello@toucanindia.com</a>
   </div>
-  <div class="ft-bottom">
-    <p>© 2026 <span>Toucan India</span>. All rights reserved.</p>
-    <p>Made with <span>♥</span> for extraordinary events.</p>
+  <div class="footer-slim-right">
+    © 2026 <span>Toucan India</span>. All rights reserved.
   </div>
 </footer>
 
