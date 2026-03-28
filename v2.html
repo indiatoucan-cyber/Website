@@ -154,6 +154,103 @@
       transition: none;
     }
 
+    /* ── SECTION 2: THE ROUTE MAP ── */
+    #route {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px;
+      overflow: hidden;
+      transition: background-color 1s ease;
+    }
+    .route-eyebrow { margin-bottom: 12px; }
+    .route-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(32px, 4vw, 56px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 48px;
+      text-align: center;
+    }
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+    }
+    .map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    /* Continent fills */
+    .continent { fill: rgba(13,13,13,0.07); stroke: none; }
+    /* Route path */
+    #route-path {
+      fill: none;
+      stroke: var(--saffron);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* Stop dots */
+    .route-dot {
+      cursor: pointer;
+      transition: r 0.3s;
+    }
+    .route-dot circle.dot-outer {
+      fill: none;
+      stroke-width: 2;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .route-dot circle.dot-inner {
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .route-dot.active circle.dot-outer { opacity: 1; }
+    .route-dot.active circle.dot-inner { opacity: 1; }
+    /* Pulse animation on active dots */
+    @keyframes dot-pulse {
+      0%   { r: 8; opacity: 0.8; }
+      100% { r: 18; opacity: 0; }
+    }
+    .route-dot.active .dot-pulse {
+      animation: dot-pulse 1.5s ease-out infinite;
+    }
+
+    /* Floating hover card */
+    #map-card {
+      position: absolute;
+      display: none;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      width: 220px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      pointer-events: none;
+      z-index: 10;
+      border-top: 3px solid var(--saffron);
+    }
+    #map-card img {
+      width: 100%; height: 120px;
+      object-fit: cover; display: block;
+    }
+    #map-card .card-body {
+      padding: 14px 16px;
+    }
+    #map-card .card-name {
+      font-family: 'Fraunces', serif;
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 4px;
+    }
+    #map-card .card-copy {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.5;
+    }
+
     /* Toucan logo top-left */
     .v2-logo {
       position: fixed; top: 28px; left: 40px;
@@ -193,6 +290,75 @@
   <a href="#route" class="opening-cta">Follow the route ↓</a>
   <div class="hero-line-wrap">
     <div class="hero-line" id="hero-line"></div>
+  </div>
+</section>
+
+<!-- SECTION 2: THE ROUTE MAP -->
+<section id="route" data-region="saffron">
+  <p class="eyebrow route-eyebrow">The Route</p>
+  <h2 class="route-title fraunces">Five regions. One journey.</h2>
+
+  <div class="map-wrap">
+    <!-- Floating hover card -->
+    <div id="map-card">
+      <img id="map-card-img" src="" alt="" />
+      <div class="card-body">
+        <div class="card-name" id="map-card-name"></div>
+        <div class="card-copy" id="map-card-copy"></div>
+      </div>
+    </div>
+
+    <!-- Simplified world map SVG -->
+    <svg class="map-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+      <!-- Continents (simplified outlines) -->
+      <!-- North America -->
+      <path class="continent" d="M 120 80 L 230 70 L 270 100 L 280 150 L 265 200 L 255 240 L 235 270 L 240 310 L 215 370 L 195 430 L 170 410 L 155 370 L 175 330 L 165 290 L 145 250 L 130 210 L 110 170 L 100 130 Z"/>
+      <!-- South America -->
+      <path class="continent" d="M 195 430 L 215 420 L 245 430 L 260 460 L 255 480 L 235 495 L 210 490 L 195 470 L 190 450 Z"/>
+      <!-- Europe -->
+      <path class="continent" d="M 430 100 L 510 90 L 540 110 L 535 145 L 510 160 L 480 165 L 450 155 L 435 135 Z"/>
+      <!-- Africa -->
+      <path class="continent" d="M 450 170 L 530 162 L 560 185 L 568 250 L 562 330 L 540 390 L 510 405 L 478 395 L 452 355 L 440 290 L 438 220 Z"/>
+      <!-- Asia (large) -->
+      <path class="continent" d="M 520 90 L 680 75 L 820 95 L 875 140 L 880 200 L 855 265 L 790 300 L 720 310 L 655 295 L 600 265 L 560 230 L 545 190 L 530 150 Z"/>
+      <!-- Australia -->
+      <path class="continent" d="M 790 330 L 870 320 L 905 348 L 900 400 L 868 425 L 820 420 L 790 398 L 782 365 Z"/>
+
+      <!-- Route path (Europe → Dubai → India → SE Asia → Japan) -->
+      <path id="route-path" d="M 478 135 C 520 150 555 160 590 195 C 615 215 630 225 645 228 C 680 240 705 268 725 272 C 755 275 775 245 800 205"/>
+
+      <!-- Stop dots (g elements for easy event binding) -->
+      <!-- 1. Europe (Paris) ~478,135 -->
+      <g class="route-dot" id="dot-europe" data-index="0">
+        <circle class="dot-pulse" cx="478" cy="135" r="8" fill="none" stroke="#C2185B" stroke-width="1"/>
+        <circle class="dot-outer" cx="478" cy="135" r="10" stroke="#C2185B"/>
+        <circle class="dot-inner" cx="478" cy="135" r="5" fill="#C2185B"/>
+      </g>
+      <!-- 2. Dubai ~590,195 -->
+      <g class="route-dot" id="dot-dubai" data-index="1">
+        <circle class="dot-pulse" cx="590" cy="195" r="8" fill="none" stroke="#C9952A" stroke-width="1"/>
+        <circle class="dot-outer" cx="590" cy="195" r="10" stroke="#C9952A"/>
+        <circle class="dot-inner" cx="590" cy="195" r="5" fill="#C9952A"/>
+      </g>
+      <!-- 3. India ~645,228 -->
+      <g class="route-dot" id="dot-india" data-index="2">
+        <circle class="dot-pulse" cx="645" cy="228" r="8" fill="none" stroke="#FF6B00" stroke-width="1"/>
+        <circle class="dot-outer" cx="645" cy="228" r="10" stroke="#FF6B00"/>
+        <circle class="dot-inner" cx="645" cy="228" r="5" fill="#FF6B00"/>
+      </g>
+      <!-- 4. SE Asia (Singapore) ~725,272 -->
+      <g class="route-dot" id="dot-sea" data-index="3">
+        <circle class="dot-pulse" cx="725" cy="272" r="8" fill="none" stroke="#00897B" stroke-width="1"/>
+        <circle class="dot-outer" cx="725" cy="272" r="10" stroke="#00897B"/>
+        <circle class="dot-inner" cx="725" cy="272" r="5" fill="#00897B"/>
+      </g>
+      <!-- 5. Japan ~800,205 -->
+      <g class="route-dot" id="dot-japan" data-index="4">
+        <circle class="dot-pulse" cx="800" cy="205" r="8" fill="none" stroke="#6A1B9A" stroke-width="1"/>
+        <circle class="dot-outer" cx="800" cy="205" r="10" stroke="#6A1B9A"/>
+        <circle class="dot-inner" cx="800" cy="205" r="5" fill="#6A1B9A"/>
+      </g>
+    </svg>
   </div>
 </section>
 
@@ -316,6 +482,69 @@ gsap.registerPlugin(ScrollTrigger);
       delay: 0.8,
       ease: 'power2.inOut'
     });
+  });
+})();
+
+/* ── SECTION 2: ROUTE MAP ── */
+(function() {
+  const routeData = [
+    { id: 'dot-europe', name: 'Europe',       copy: 'Refinement, redefined.',            color: '#C2185B', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=400&q=80', progress: 0.05 },
+    { id: 'dot-dubai',  name: 'Dubai',        copy: 'Ambition has a skyline.',           color: '#C9952A', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=80', progress: 0.28 },
+    { id: 'dot-india',  name: 'India',        copy: 'Where every journey begins.',       color: '#FF6B00', img: 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=400&q=80', progress: 0.52 },
+    { id: 'dot-sea',    name: 'Southeast Asia', copy: 'Sacred. Lush. Unforgettable.',   color: '#00897B', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=400&q=80', progress: 0.75 },
+    { id: 'dot-japan',  name: 'Far East',     copy: 'The world\'s most beautiful edge.', color: '#6A1B9A', img: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=400&q=80', progress: 0.95 },
+  ];
+
+  // Route line draw animation
+  const routePath = document.getElementById('route-path');
+  const pathLength = routePath.getTotalLength();
+  routePath.style.strokeDasharray = pathLength;
+  routePath.style.strokeDashoffset = pathLength;
+
+  const dots = routeData.map(d => document.getElementById(d.id));
+
+  gsap.to(routePath, {
+    strokeDashoffset: 0,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: '#route',
+      start: 'top center',
+      end: 'bottom center',
+      scrub: 1,
+      onUpdate: self => {
+        const p = self.progress;
+        routeData.forEach((d, i) => {
+          if (p >= d.progress) dots[i].classList.add('active');
+        });
+      }
+    }
+  });
+
+  // Hover card
+  const card = document.getElementById('map-card');
+  const cardImg = document.getElementById('map-card-img');
+  const cardName = document.getElementById('map-card-name');
+  const cardCopy = document.getElementById('map-card-copy');
+  const mapWrap = document.querySelector('.map-wrap');
+
+  routeData.forEach((d, i) => {
+    const dot = dots[i];
+    dot.addEventListener('mouseenter', () => {
+      cardImg.src = d.img;
+      cardName.textContent = d.name;
+      cardCopy.textContent = d.copy;
+      card.style.borderTopColor = d.color;
+      card.style.display = 'block';
+    });
+    dot.addEventListener('mousemove', e => {
+      const rect = mapWrap.getBoundingClientRect();
+      let x = e.clientX - rect.left + 20;
+      let y = e.clientY - rect.top - 60;
+      if (x + 220 > rect.width) x = e.clientX - rect.left - 240;
+      card.style.left = x + 'px';
+      card.style.top = y + 'px';
+    });
+    dot.addEventListener('mouseleave', () => { card.style.display = 'none'; });
   });
 })();
 </script>
