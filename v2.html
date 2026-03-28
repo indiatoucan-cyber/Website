@@ -198,7 +198,6 @@
     /* Stop dots */
     .route-dot {
       cursor: pointer;
-      transition: r 0.3s;
     }
     .route-dot circle.dot-outer {
       fill: none;
@@ -214,11 +213,13 @@
     .route-dot.active circle.dot-inner { opacity: 1; }
     /* Pulse animation on active dots */
     @keyframes dot-pulse {
-      0%   { r: 8; opacity: 0.8; }
-      100% { r: 18; opacity: 0; }
+      0%   { transform: scale(1);   opacity: 0.8; }
+      100% { transform: scale(2.2); opacity: 0; }
     }
     .route-dot.active .dot-pulse {
       animation: dot-pulse 1.5s ease-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
     }
 
     /* Floating hover card */
@@ -492,59 +493,74 @@ gsap.registerPlugin(ScrollTrigger);
     { id: 'dot-dubai',  name: 'Dubai',        copy: 'Ambition has a skyline.',           color: '#C9952A', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=400&q=80', progress: 0.28 },
     { id: 'dot-india',  name: 'India',        copy: 'Where every journey begins.',       color: '#FF6B00', img: 'https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=400&q=80', progress: 0.52 },
     { id: 'dot-sea',    name: 'Southeast Asia', copy: 'Sacred. Lush. Unforgettable.',   color: '#00897B', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=400&q=80', progress: 0.75 },
-    { id: 'dot-japan',  name: 'Far East',     copy: 'The world\'s most beautiful edge.', color: '#6A1B9A', img: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=400&q=80', progress: 0.95 },
+    { id: 'dot-japan',  name: 'Far East',     copy: "The world's most beautiful edge.", color: '#6A1B9A', img: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=400&q=80', progress: 0.95 },
   ];
 
-  // Route line draw animation
-  const routePath = document.getElementById('route-path');
-  const pathLength = routePath.getTotalLength();
-  routePath.style.strokeDasharray = pathLength;
-  routePath.style.strokeDashoffset = pathLength;
+  requestAnimationFrame(function() {
+    // Route line draw animation
+    const routePath = document.getElementById('route-path');
+    const pathLength = routePath.getTotalLength();
+    routePath.style.strokeDasharray = pathLength;
+    routePath.style.strokeDashoffset = pathLength;
 
-  const dots = routeData.map(d => document.getElementById(d.id));
+    const dots = routeData.map(d => document.getElementById(d.id));
 
-  gsap.to(routePath, {
-    strokeDashoffset: 0,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '#route',
-      start: 'top center',
-      end: 'bottom center',
-      scrub: 1,
-      onUpdate: self => {
-        const p = self.progress;
-        routeData.forEach((d, i) => {
-          if (p >= d.progress) dots[i].classList.add('active');
-        });
+    gsap.to(routePath, {
+      strokeDashoffset: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#route',
+        start: 'top center',
+        end: 'bottom center',
+        scrub: 1,
+        onUpdate: self => {
+          const p = self.progress;
+          routeData.forEach((d, i) => {
+            dots[i].classList.toggle('active', p >= d.progress);
+          });
+        }
       }
-    }
-  });
-
-  // Hover card
-  const card = document.getElementById('map-card');
-  const cardImg = document.getElementById('map-card-img');
-  const cardName = document.getElementById('map-card-name');
-  const cardCopy = document.getElementById('map-card-copy');
-  const mapWrap = document.querySelector('.map-wrap');
-
-  routeData.forEach((d, i) => {
-    const dot = dots[i];
-    dot.addEventListener('mouseenter', () => {
-      cardImg.src = d.img;
-      cardName.textContent = d.name;
-      cardCopy.textContent = d.copy;
-      card.style.borderTopColor = d.color;
-      card.style.display = 'block';
     });
-    dot.addEventListener('mousemove', e => {
-      const rect = mapWrap.getBoundingClientRect();
-      let x = e.clientX - rect.left + 20;
-      let y = e.clientY - rect.top - 60;
-      if (x + 220 > rect.width) x = e.clientX - rect.left - 240;
-      card.style.left = x + 'px';
-      card.style.top = y + 'px';
+
+    // Hover card
+    const card = document.getElementById('map-card');
+    const cardImg = document.getElementById('map-card-img');
+    const cardName = document.getElementById('map-card-name');
+    const cardCopy = document.getElementById('map-card-copy');
+    const mapWrap = document.querySelector('.map-wrap');
+
+    routeData.forEach((d, i) => {
+      const dot = dots[i];
+      dot.addEventListener('mouseenter', () => {
+        cardImg.src = d.img;
+        cardImg.alt = d.name + ' destination';
+        cardName.textContent = d.name;
+        cardCopy.textContent = d.copy;
+        card.style.borderTopColor = d.color;
+        card.style.display = 'block';
+      });
+
+      let rafPending = false;
+      dot.addEventListener('mousemove', e => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          const rect = mapWrap.getBoundingClientRect();
+          let x = e.clientX - rect.left + 20;
+          let y = e.clientY - rect.top - 60;
+          // Horizontal guard
+          if (x + 220 > rect.width) x = e.clientX - rect.left - 240;
+          // Vertical guard (card is ~200px tall)
+          if (y + 200 > rect.height) y = e.clientY - rect.top - 220;
+          if (y < 0) y = e.clientY - rect.top + 20;
+          card.style.left = x + 'px';
+          card.style.top = y + 'px';
+          rafPending = false;
+        });
+      });
+
+      dot.addEventListener('mouseleave', () => { card.style.display = 'none'; });
     });
-    dot.addEventListener('mouseleave', () => { card.style.display = 'none'; });
   });
 })();
 </script>
