@@ -261,6 +261,64 @@
     }
     .v2-logo-text { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; color: var(--text); }
     .v2-logo-sub { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--saffron); display: block; margin-top: 1px; }
+
+    /* ── SECTION 3: THE STOPS ── */
+    #stops { background: var(--bg); }
+    .stop-panel {
+      display: grid;
+      grid-template-columns: 38fr 62fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .stop-color-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 64px 56px;
+      position: relative;
+      overflow: hidden;
+      transform: translateX(-100%);
+    }
+    .stop-region-name {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(52px, 6vw, 88px);
+      font-weight: 900;
+      color: white;
+      line-height: 1;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+    .stop-copy {
+      font-size: 18px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+    .stop-num {
+      position: absolute;
+      top: 48px; left: 56px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.5);
+      font-variant: small-caps;
+    }
+    .stop-image {
+      overflow: hidden;
+      position: relative;
+    }
+    .stop-image img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+    .stop-panel:hover .stop-image img { transform: scale(1); }
+
+    @media (max-width: 768px) {
+      .stop-panel { grid-template-columns: 1fr; grid-template-rows: 40vh 60vh; height: auto; }
+      .stop-color-block { transform: translateX(0); padding: 40px 24px; }
+      .stop-image { grid-row: 1; }
+    }
   </style>
 </head>
 <body>
@@ -361,6 +419,71 @@
       </g>
     </svg>
   </div>
+</section>
+
+<!-- SECTION 3: THE STOPS -->
+<section id="stops">
+
+  <!-- Panel 1: India -->
+  <div class="stop-panel" data-region="saffron">
+    <div class="stop-color-block" style="background:#FF6B00;">
+      <span class="stop-num">01 / India</span>
+      <h3 class="stop-region-name">India</h3>
+      <p class="stop-copy">Where every journey begins.</p>
+    </div>
+    <div class="stop-image">
+      <img src="https://images.unsplash.com/photo-1514222134-b57cbb8ce073?auto=format&fit=crop&w=1200&q=80" alt="Rajasthan palace" />
+    </div>
+  </div>
+
+  <!-- Panel 2: Dubai -->
+  <div class="stop-panel" data-region="gold">
+    <div class="stop-color-block" style="background:#C9952A;">
+      <span class="stop-num">02 / Middle East</span>
+      <h3 class="stop-region-name">Dubai</h3>
+      <p class="stop-copy">Ambition has a skyline.</p>
+    </div>
+    <div class="stop-image">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=80" alt="Dubai skyline" />
+    </div>
+  </div>
+
+  <!-- Panel 3: Southeast Asia -->
+  <div class="stop-panel" data-region="teal">
+    <div class="stop-color-block" style="background:#00897B;">
+      <span class="stop-num">03 / Southeast Asia</span>
+      <h3 class="stop-region-name">Bali</h3>
+      <p class="stop-copy">Sacred. Lush. Unforgettable.</p>
+    </div>
+    <div class="stop-image">
+      <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80" alt="Bali temple" />
+    </div>
+  </div>
+
+  <!-- Panel 4: Europe -->
+  <div class="stop-panel" data-region="magenta">
+    <div class="stop-color-block" style="background:#C2185B;">
+      <span class="stop-num">04 / Europe</span>
+      <h3 class="stop-region-name">Europe</h3>
+      <p class="stop-copy">Refinement, redefined.</p>
+    </div>
+    <div class="stop-image">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80" alt="Swiss Alps" />
+    </div>
+  </div>
+
+  <!-- Panel 5: Far East -->
+  <div class="stop-panel" data-region="plum">
+    <div class="stop-color-block" style="background:#6A1B9A;">
+      <span class="stop-num">05 / Far East</span>
+      <h3 class="stop-region-name">Far East</h3>
+      <p class="stop-copy">The world's most beautiful edge.</p>
+    </div>
+    <div class="stop-image">
+      <img src="https://images.unsplash.com/photo-1464207687429-7505649dae38?auto=format&fit=crop&w=1200&q=80" alt="Far East destination" />
+    </div>
+  </div>
+
 </section>
 
 <!-- CUSTOM CURSOR -->
@@ -482,6 +605,23 @@ gsap.registerPlugin(ScrollTrigger);
       duration: 2.0,
       delay: 0.8,
       ease: 'power2.inOut'
+    });
+  });
+})();
+
+/* ── SECTION 3: THE STOPS ── */
+(function() {
+  document.querySelectorAll('.stop-panel').forEach(panel => {
+    const block = panel.querySelector('.stop-color-block');
+    gsap.to(block, {
+      x: 0,
+      duration: 0.9,
+      ease: 'power4.out',
+      scrollTrigger: {
+        trigger: panel,
+        start: 'top 75%',
+        once: true
+      }
     });
   });
 })();
