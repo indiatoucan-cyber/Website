@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { signOut } from '@/lib/auth'
 import { useAuth } from '@/hooks/useAuth'
@@ -26,20 +27,20 @@ export default function Topbar({ active }: { active: string }) {
         Toucan<span style={{ color: 'var(--gold)' }}>Events</span>
       </span>
 
-      {/* Nav links — hidden on mobile */}
       <div className="hidden md:flex gap-1">
         {navLinks.map((link) => (
-          <button
+          <Link
             key={link.href}
-            onClick={() => router.push(link.href)}
-            className="font-head font-bold text-sm px-4 py-1.5 rounded-lg transition-all"
+            href={link.href}
+            aria-current={active === link.label ? 'page' : undefined}
+            className="font-head font-bold text-sm px-4 py-1.5 rounded-lg transition-all no-underline"
             style={{
               color: active === link.label ? 'var(--text)' : 'var(--text-muted)',
               background: active === link.label ? 'rgba(255,255,255,0.07)' : 'transparent',
             }}
           >
             {link.label}
-          </button>
+          </Link>
         ))}
       </div>
 

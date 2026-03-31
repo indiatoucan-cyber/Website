@@ -1,6 +1,8 @@
+import { type CSSProperties } from 'react'
+
 type Variant = 'active' | 'upcoming' | 'draft' | 'urgent' | 'completed'
 
-const styles: Record<Variant, React.CSSProperties> = {
+const styles: Record<Variant, CSSProperties> = {
   active:    { background: 'var(--green-dim)', border: '1px solid rgba(74,222,128,0.25)', color: 'var(--green)' },
   upcoming:  { background: 'var(--gold-dim)',  border: '1px solid var(--gold-border)',    color: 'var(--gold)' },
   draft:     { background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)',   color: 'var(--text-dim)' },
