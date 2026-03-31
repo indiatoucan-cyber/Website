@@ -7,7 +7,7 @@ import type { AppUser } from '@/types'
 
 export function useAuth() {
   const [firebaseUser, setFirebaseUser] = useState<User | null | undefined>(undefined)
-  const [appUser, setAppUser] = useState<AppUser | null>(null)
+  const [appUser, setAppUser] = useState<AppUser | null | undefined>(undefined)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
