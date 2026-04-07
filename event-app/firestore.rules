@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() { return role() == 'admin'; }
+    function isTeam()  { return role() == 'team'; }
+    function isVendor(){ return role() == 'vendor'; }
+
+    // Users: admins read all, users read own
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Events
+    match /events/{eventId} {
+      allow read, write: if request.auth != null && (isAdmin() || isTeam());
+      allow read: if request.auth != null && isVendor()
+        && request.auth.uid in resource.data.assignedVendors;
+
+      match /sheets/{sheetId} {
+        allow read, write: if request.auth != null && (isAdmin() || isTeam());
+        allow read: if request.auth != null && isVendor()
+          && request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.assignedVendors;
+      }
+
+      match /requirements/{reqId} {
+        allow read, write: if request.auth != null && (isAdmin() || isTeam());
+        allow read: if request.auth != null && isVendor()
+          && request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.assignedVendors;
+      }
+
+      match /notes/{noteId} {
+        allow read, write: if request.auth != null && (isAdmin() || isTeam());
+      }
+
+      match /reminders/{reminderId} {
+        allow read, write: if request.auth != null && (isAdmin() || isTeam());
+        allow read: if request.auth != null && isVendor()
+          && request.auth.uid in get(/databases/$(database)/documents/events/$(eventId)).data.assignedVendors;
+      }
+    }
+  }
+}
