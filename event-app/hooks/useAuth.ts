@@ -14,8 +14,13 @@ export function useAuth() {
     return onAuthChange(async (user) => {
       setFirebaseUser(user)
       if (user) {
-        const profile = await getUser(user.uid)
-        setAppUser(profile)
+        try {
+          const profile = await getUser(user.uid)
+          setAppUser(profile)
+        } catch (e) {
+          console.error('getUser failed:', e)
+          setAppUser(null)
+        }
       } else {
         setAppUser(null)
       }
