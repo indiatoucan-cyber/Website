@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { User } from 'firebase/auth'
 import Button from '@/components/ui/Button'
@@ -12,20 +12,18 @@ const EVENT_TYPES = ['Wedding', 'Corporate', 'Birthday', 'Concert', 'Conference'
 export default function NewEventPage() {
   const router = useRouter()
   const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const [form, setForm] = useState({ name: '', type: 'Wedding', date: '', venue: '', clientName: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [debugMsg, setDebugMsg] = useState('')
 
-  // Resolve the current user once on mount
   useEffect(() => {
-    // auth.currentUser may already be set (e.g. navigating from another page)
-    if (auth.currentUser) {
-      setCurrentUser(auth.currentUser)
-      return
-    }
-    // Otherwise wait for auth state to resolve
+    // Resolve auth on mount
     const unsub = onAuthChange((user) => {
       setCurrentUser(user)
+      setAuthReady(true)
+      setDebugMsg(user ? 'Auth ready: ' + user.uid.slice(0, 8) : 'Auth ready: not logged in')
       unsub()
     })
     return () => unsub()
@@ -38,17 +36,21 @@ export default function NewEventPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    // Try auth.currentUser first (fastest), fall back to state
     const user = auth.currentUser || currentUser
+    setDebugMsg('Submitting... user=' + (user ? user.uid.slice(0,8) : 'null') + ' authReady=' + authReady)
+
     if (!user) {
-      setError('Not authenticated. Please refresh the page and try again.')
+      setError('Not authenticated (user is null). Please log out and log in again.')
+      setLoading(false)
       return
     }
 
     setError('')
     setLoading(true)
+
     try {
-      await createEvent({
+      setDebugMsg('Calling createEvent...')
+      const id = await createEvent({
         name: form.name,
         type: form.type.toLowerCase(),
         date: new Date(form.date),
@@ -56,10 +58,12 @@ export default function NewEventPage() {
         clientName: form.clientName,
         createdBy: user.uid,
       })
+      setDebugMsg('Created! id=' + id + ' — redirecting...')
       router.push('/events')
-    } catch (err) {
+    } catch (err: any) {
       console.error('createEvent error:', err)
-      setError('Failed to create event. Please try again.')
+      setError('Error: ' + (err?.message || err?.code || JSON.stringify(err)))
+      setDebugMsg('createEvent threw: ' + (err?.message || err?.code || 'unknown'))
       setLoading(false)
     }
   }
@@ -89,6 +93,13 @@ export default function NewEventPage() {
         <p className="text-xs font-body font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--gold)' }}>— New Event</p>
         <h1 className="font-head font-black text-3xl tracking-tighter mb-8">Create Event</h1>
 
+        {/* Debug panel */}
+        {debugMsg && (
+          <div style={{ background: '#1a1a2e', border: '1px solid #444', borderRadius: 8, padding: '8px 12px', marginBottom: 16, fontSize: 12, fontFamily: 'monospace', color: '#7dd3fc' }}>
+            DEBUG: {debugMsg}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
             <label className="block text-xs mb-1.5 font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Event Name *</label>
@@ -112,7 +123,7 @@ export default function NewEventPage() {
             <label className="block text-xs mb-1.5 font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>Client Name</label>
             <input style={inputStyle} value={form.clientName} onChange={(e) => set('clientName', e.target.value)} placeholder="e.g. Mr. & Mrs. Sharma" />
           </div>
-          {error && <p className="text-sm" style={{ color: 'var(--red)' }}>{error}</p>}
+          {error && <p className="text-sm font-semibold" style={{ color: 'red', background: '#2d0000', padding: '8px 12px', borderRadius: 8 }}>{error}</p>}
           <div className="flex gap-3 pt-2">
             <Button variant="primary" type="submit" disabled={loading}>{loading ? 'Creating...' : 'Create Event'}</Button>
             <Button variant="ghost" onClick={() => router.push('/events')}>Cancel</Button>
