@@ -1,6 +1,6 @@
 import {
   collection, doc, addDoc, getDoc, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy, serverTimestamp, Timestamp,
+  onSnapshot, query, orderBy, Timestamp,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import type { Event, EventStatus } from '@/types'
@@ -38,15 +38,25 @@ function docToEvent(id: string, d: Record<string, any>): Event {
 }
 
 export async function createEvent(input: CreateEventInput): Promise<string> {
-  const ref = await addDoc(collection(db, 'events'), {
+  // Use client timestamp instead of serverTimestamp() to avoid pending-forever issue
+  const now = Timestamp.now()
+  
+  // Add a timeout so we fail fast instead of hanging forever
+  const writePromise = addDoc(collection(db, 'events'), {
     ...input,
     date: Timestamp.fromDate(input.date),
     status: 'draft',
-    createdAt: serverTimestamp(),
+    createdAt: now,
     assignedTeam: [],
     assignedVendors: [],
     totalQuote: 0,
   })
+  
+  const timeoutPromise = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new Error('Firestore write timed out after 10s. Check your internet connection.')), 10000)
+  )
+  
+  const ref = await Promise.race([writePromise, timeoutPromise])
   return ref.id
 }
 
