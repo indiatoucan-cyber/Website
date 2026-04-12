@@ -1,17 +1,35 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { User } from 'firebase/auth'
 import Button from '@/components/ui/Button'
 import { createEvent } from '@/lib/events'
 import { auth } from '@/lib/firebase'
+import { onAuthChange } from '@/lib/auth'
 
 const EVENT_TYPES = ['Wedding', 'Corporate', 'Birthday', 'Concert', 'Conference', 'Other']
 
 export default function NewEventPage() {
   const router = useRouter()
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [form, setForm] = useState({ name: '', type: 'Wedding', date: '', venue: '', clientName: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  // Resolve the current user once on mount
+  useEffect(() => {
+    // auth.currentUser may already be set (e.g. navigating from another page)
+    if (auth.currentUser) {
+      setCurrentUser(auth.currentUser)
+      return
+    }
+    // Otherwise wait for auth state to resolve
+    const unsub = onAuthChange((user) => {
+      setCurrentUser(user)
+      unsub()
+    })
+    return () => unsub()
+  }, [])
 
   function set(field: string, value: string) {
     setForm((f) => ({ ...f, [field]: value }))
@@ -20,9 +38,10 @@ export default function NewEventPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    const currentUser = auth.currentUser
-    if (!currentUser) {
-      setError('Not authenticated. Please refresh and try again.')
+    // Try auth.currentUser first (fastest), fall back to state
+    const user = auth.currentUser || currentUser
+    if (!user) {
+      setError('Not authenticated. Please refresh the page and try again.')
       return
     }
 
@@ -35,7 +54,7 @@ export default function NewEventPage() {
         date: new Date(form.date),
         venue: form.venue,
         clientName: form.clientName,
-        createdBy: currentUser.uid,
+        createdBy: user.uid,
       })
       router.push('/events')
     } catch (err) {
