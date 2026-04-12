@@ -1,6 +1,6 @@
 import {
   collection, doc, addDoc, getDoc, updateDoc, deleteDoc,
-  onSnapshot, query, orderBy, Timestamp,
+  onSnapshot, query, orderBy, Timestamp, serverTimestamp,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import type { Event, EventStatus } from '@/types'
@@ -42,7 +42,7 @@ export async function createEvent(input: CreateEventInput): Promise<string> {
     ...input,
     date: Timestamp.fromDate(input.date),
     status: 'draft',
-    createdAt: Timestamp.now(),
+    createdAt: serverTimestamp(),
     assignedTeam: [],
     assignedVendors: [],
     totalQuote: 0,
