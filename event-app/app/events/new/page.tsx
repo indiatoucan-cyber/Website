@@ -3,13 +3,12 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Button from '@/components/ui/Button'
 import { createEvent } from '@/lib/events'
-import { useAuth } from '@/hooks/useAuth'
+import { auth } from '@/lib/firebase'
 
 const EVENT_TYPES = ['Wedding', 'Corporate', 'Birthday', 'Concert', 'Conference', 'Other']
 
 export default function NewEventPage() {
   const router = useRouter()
-  const { firebaseUser } = useAuth()
   const [form, setForm] = useState({ name: '', type: 'Wedding', date: '', venue: '', clientName: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -20,22 +19,28 @@ export default function NewEventPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!firebaseUser) return
+
+    const currentUser = auth.currentUser
+    if (!currentUser) {
+      setError('Not authenticated. Please refresh and try again.')
+      return
+    }
+
     setError('')
     setLoading(true)
     try {
-      const id = await createEvent({
+      await createEvent({
         name: form.name,
         type: form.type.toLowerCase(),
         date: new Date(form.date),
         venue: form.venue,
         clientName: form.clientName,
-        createdBy: firebaseUser.uid,
+        createdBy: currentUser.uid,
       })
-      router.push(`/events/${id}`)
-    } catch {
+      router.push('/events')
+    } catch (err) {
+      console.error('createEvent error:', err)
       setError('Failed to create event. Please try again.')
-    } finally {
       setLoading(false)
     }
   }
