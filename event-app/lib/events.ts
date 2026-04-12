@@ -14,17 +14,23 @@ type CreateEventInput = {
   createdBy: string
 }
 
+function toDate(val: any): Date {
+  if (!val) return new Date()
+  if (typeof val.toDate === 'function') return val.toDate()
+  return new Date(val)
+}
+
 function docToEvent(id: string, d: Record<string, any>): Event {
   return {
     id,
     name: d.name,
     type: d.type,
-    date: d.date.toDate(),
+    date: toDate(d.date),
     venue: d.venue,
     clientName: d.clientName,
     status: d.status as EventStatus,
     createdBy: d.createdBy,
-    createdAt: d.createdAt.toDate(),
+    createdAt: toDate(d.createdAt),
     assignedTeam: d.assignedTeam ?? [],
     assignedVendors: d.assignedVendors ?? [],
     totalQuote: d.totalQuote ?? 0,
@@ -36,10 +42,10 @@ export async function createEvent(input: CreateEventInput): Promise<string> {
     ...input,
     date: Timestamp.fromDate(input.date),
     status: 'draft',
+    createdAt: serverTimestamp(),
     assignedTeam: [],
     assignedVendors: [],
     totalQuote: 0,
-    createdAt: serverTimestamp(),
   })
   return ref.id
 }
@@ -50,10 +56,8 @@ export async function getEvent(id: string): Promise<Event | null> {
   return docToEvent(snap.id, snap.data())
 }
 
-export async function updateEvent(id: string, data: Partial<Omit<Event, 'id' | 'createdAt' | 'createdBy'>>) {
-  const payload: Record<string, any> = { ...data }
-  if (data.date) payload.date = Timestamp.fromDate(data.date)
-  await updateDoc(doc(db, 'events', id), payload)
+export async function updateEvent(id: string, data: Partial<Event>) {
+  await updateDoc(doc(db, 'events', id), data)
 }
 
 export async function deleteEvent(id: string) {
@@ -61,14 +65,30 @@ export async function deleteEvent(id: string) {
 }
 
 export function subscribeToEvents(callback: (events: Event[]) => void) {
-  const q = query(collection(db, 'events'), orderBy('date', 'asc'))
+  const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'))
   return onSnapshot(q, (snap) => {
-    callback(snap.docs.map((d) => docToEvent(d.id, d.data())))
+    try {
+      callback(snap.docs.map((d) => docToEvent(d.id, d.data())))
+    } catch (e) {
+      console.error('subscribeToEvents error:', e)
+      callback([])
+    }
+  }, (error) => {
+    console.error('Firestore snapshot error:', error)
+    callback([])
   })
 }
 
 export function subscribeToEvent(id: string, callback: (event: Event | null) => void) {
   return onSnapshot(doc(db, 'events', id), (snap) => {
-    callback(snap.exists() ? docToEvent(snap.id, snap.data()) : null)
+    try {
+      callback(snap.exists() ? docToEvent(snap.id, snap.data()) : null)
+    } catch (e) {
+      console.error('subscribeToEvent error:', e)
+      callback(null)
+    }
+  }, (error) => {
+    console.error('Firestore event snapshot error:', error)
+    callback(null)
   })
 }
