@@ -1,6 +1,5 @@
 import { collection, addDoc, onSnapshot, serverTimestamp } from 'firebase/firestore'
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
-import { db, storage } from './firebase'
+import { db } from './firebase'
 import { getEvent, updateEvent } from './events'
 import type { Sheet } from '@/types'
 
@@ -17,9 +16,7 @@ function docToSheet(id: string, d: Record<string, any>): Sheet {
 }
 
 export async function uploadSheet(eventId: string, file: File, quote: number, uploadedBy: string): Promise<Sheet> {
-  const storageRef = ref(storage, `events/${eventId}/sheets/${Date.now()}-${file.name}`)
-  await uploadBytes(storageRef, file)
-  const fileUrl = await getDownloadURL(storageRef)
+  const fileUrl = ''
   const docRef = await addDoc(collection(db, 'events', eventId, 'sheets'), {
     fileName: file.name,
     fileUrl,
@@ -28,7 +25,6 @@ export async function uploadSheet(eventId: string, file: File, quote: number, up
     uploadedBy,
     uploadedAt: serverTimestamp(),
   })
-  // Update totalQuote on parent event
   const event = await getEvent(eventId)
   if (event && quote > 0) {
     await updateEvent(eventId, { totalQuote: event.totalQuote + quote })
