@@ -12,7 +12,9 @@ export function useEvents() {
       setEvents(evts)
       setLoading(false)
     })
-    return unsub
+    // Safety timeout - stop loading after 8 seconds no matter what
+    const timeout = setTimeout(() => setLoading(false), 8000)
+    return () => { unsub(); clearTimeout(timeout) }
   }, [])
 
   return { events, loading }
